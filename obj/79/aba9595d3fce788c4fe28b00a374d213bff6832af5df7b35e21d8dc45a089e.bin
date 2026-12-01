@@ -1,0 +1,13 @@
+'use strict';
+
+function actualizarAccesoEtiquetadorN110() {
+    const boton = document.getElementById('study-open-n110-labeler');
+    if (boton) boton.hidden = VIDEO.currentName !== 'N-110.mp4' || VIDEO.sourceSha !== N110_LABELER_SHA;
+}
+
+function abrirEtiquetadorN110(boton) {
+    actualizarAccesoEtiquetadorN110();
+    if (boton.hidden || boton.disabled) return;
+    VIDEO.el?.pause();
+    window.open('/etiquetar', '_blank', 'noopener');
+}

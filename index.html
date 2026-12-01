@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Estudio de la N-110 · Plataforma Vial</title>
+<style>body{margin:0;background:#f3f6fa;color:#172e49;font:16px/1.5 system-ui,sans-serif}main{max-width:38rem;margin:14vh auto;padding:2rem;border-top:4px solid #185da2;background:white}h1{font-size:1.55rem;margin:0}progress{width:100%;height:.45rem;accent-color:#19609f}button{padding:.5rem 1rem}</style>
+</head><body><main><h1>Estudio de la N-110</h1><p role="status">Abriendo Plataforma Vial…</p><progress></progress><button hidden onclick="location.reload()">Volver a intentar</button></main>
+<script>
+(async () => {
+    try {
+        if (!('serviceWorker' in navigator)) throw new Error('Abre este enlace en una versión actual de Chrome, Edge, Firefox o Safari.');
+        const registro = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        const proceso = registro.installing;
+        const instalado = new Promise((resolve,reject) => {
+            if (!proceso) return;
+            proceso.addEventListener('statechange', () => {
+                if (proceso.state === 'redundant') reject(new Error('No se pudo cargar el visor de la N-110.'));
+            });
+        });
+        await Promise.race([navigator.serviceWorker.ready, instalado, new Promise((_,reject) =>
+            setTimeout(() => reject(new Error('El visor está tardando en responder. Comprueba la conexión y vuelve a intentarlo.')),60000))]);
+        if (!navigator.serviceWorker.controller) await new Promise(resolve => {
+            navigator.serviceWorker.addEventListener('controllerchange', resolve, {once:true});
+            if (navigator.serviceWorker.controller) resolve();
+        });
+        location.replace('./estudio.html?read_only=1&video=N-110.mp4&abrir_estudio=1');
+    } catch (error) {
+        document.querySelector('[role=status]').textContent = error.message;
+        document.querySelector('progress').hidden = true;
+        document.querySelector('button').hidden = false;
+    }
+})();
+</script></body></html>
