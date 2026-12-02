@@ -9,6 +9,7 @@
         "/api/medicion-fotograma": new Set(["file", "frame", "asset_sha256", "x1", "y1", "x2", "y2", "token"]),
         "/api/report": new Set(["file", "variant", "cached_only", "token"]),
         "/api/report-export": new Set(["file", "variant", "format", "report_id", "token"]),
+        "/api/transcript-cache": new Set(["file", "token"]),
     };
 
     function json(body, status = 200) {
@@ -146,6 +147,15 @@
             return error("Parámetros no válidos.");
         }
         if (q.get("file") !== VIDEO) return error("Solo se admite el vídeo N-110 de esta entrega.", 404);
+        if (path === "/api/transcript-cache") {
+            // PVv8 guardó un análisis completo del audio original de la N-110 sin fragmentos reconocidos.
+            const body = {ok: true, cached: true, empty: true, segments: [], warnings: [],
+                message: "Sin voz reconocida en la transcripción automática guardada del audio de la cámara."};
+            const response = json(body);
+            return request.method === "HEAD"
+                ? new Response(null, {status: response.status, headers: response.headers})
+                : response;
+        }
         try {
             const response = await (path === "/api/medicion-fotograma" ? medir(q, resource) : informe(path, q, resource));
             return request.method === "HEAD"
