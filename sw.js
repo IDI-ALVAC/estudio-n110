@@ -1,7 +1,7 @@
 // Visor en GitHub Pages: los datos de estudio se distribuyen en archivos estáticos.
 importScripts('medir-informe.js', 'editor-recortes.js', 'editor-worker.js');
 const scope = new URL(self.registration.scope);
-const catalogUrl = new URL('catalogo-764da2bc41e1ae53.json', scope);
+const catalogUrl = new URL('catalogo-d12211d10e28f940.json', scope);
 let catalogPromise;
 function catalogo() {
     if (!catalogPromise) catalogPromise = fetch(catalogUrl).then(r => {

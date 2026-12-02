@@ -22,7 +22,7 @@
         return {width, height, d: geom.d};
     }
 
-    function recortarZona(ctx, puntos, ancho, alto) {
+    function recortarZona(pixels, puntos, ancho, alto) {
         let dobleArea = 0;
         const orient = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
         const cruza = (a, b, c, d) => {
@@ -43,8 +43,33 @@
             }
         }
         if (Math.abs(dobleArea) <= 1e-12) throw new Error('Dibuja un polígono con una zona interior.');
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.fill(poligono(puntos, ancho, alto), 'evenodd');
+        // El centro de cada celda decide su pertenencia al polígono. El suavizado
+        // del lienzo puede borrar celdas que sólo roza el borde del recorte.
+        const filas = Array.from({length: alto}, () => []);
+        const vertices = puntos.map(([x, y]) => [x * ancho, y * alto]);
+        for (let i = 0; i < vertices.length; i++) {
+            const [x0, y0] = vertices[i];
+            const [x1, y1] = vertices[(i + 1) % vertices.length];
+            const inicio = Math.ceil(Math.min(y0, y1) - .5);
+            const fin = Math.ceil(Math.max(y0, y1) - .5);
+            for (let y = inicio; y < fin; y++) {
+                filas[y].push(x0 + (x1 - x0) * (y + .5 - y0) / (y1 - y0));
+            }
+        }
+        let quitados = 0;
+        for (let y = 0; y < alto; y++) {
+            const cortes = filas[y].sort((a, b) => a - b);
+            for (let i = 0; i < cortes.length; i += 2) {
+                const inicio = Math.max(0, Math.ceil(cortes[i] - .5));
+                const fin = Math.min(ancho, Math.ceil(cortes[i + 1] - .5));
+                for (let x = inicio; x < fin; x++) {
+                    const celda = y * ancho + x;
+                    quitados += pixels[celda];
+                    pixels[celda] = 0;
+                }
+            }
+        }
+        return quitados;
     }
 
     function quitarComponente(pixels, punto, width, height) {
@@ -154,15 +179,11 @@
             return {pixels, total};
         }
         const inicial = leer();
-        let final;
-        if (operacion === 'componente') {
-            final = {pixels: inicial.pixels, total: inicial.total - quitarComponente(inicial.pixels, puntos[0], width, height)};
-        } else {
-            recortarZona(ctx, puntos, width, height);
-            final = leer();
-        }
-        if (!final.total) throw new Error('Este recorte quitaría todo el elemento. Para hacerlo, usa «Quitar elemento entero».');
-        if (final.total === inicial.total) throw new Error('El recorte no toca la máscara seleccionada.');
-        return vectorizar(final.pixels, width, height);
+        const quitados = operacion === 'componente'
+            ? quitarComponente(inicial.pixels, puntos[0], width, height)
+            : recortarZona(inicial.pixels, puntos, width, height);
+        if (quitados === inicial.total) throw new Error('Este recorte quitaría todo el elemento. Para hacerlo, usa «Quitar elemento entero».');
+        if (!quitados) throw new Error('El recorte no toca la máscara seleccionada.');
+        return vectorizar(inicial.pixels, width, height);
     };
 })();
