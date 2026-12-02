@@ -4,7 +4,7 @@
     window.PVURL = function (value) {
         if (!value || typeof value !== 'string' || value.startsWith('#')) return value;
         const url = new URL(value, document.baseURI);
-        if (url.origin !== root.origin || url.pathname.startsWith(root.pathname)) return value;
+        if (url.protocol !== root.protocol || url.origin !== root.origin || url.pathname.startsWith(root.pathname)) return value;
         return root.pathname + url.pathname.slice(1) + url.search + url.hash;
     };
     const open = window.open;
