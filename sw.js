@@ -82,7 +82,11 @@ async function lookup(url, request) {
     q.delete('token');
     if(path==='/api/detection-evidence-image') {q.delete('expected_image_sha256'); if(!q.has('view')) q.set('view','crop');}
     if(path==='/api/gemelo-metrics') q.set('cached_only','1');
-    if(path==='/api/study-videos') {if(q.has('file') && q.get('file')!=='N-110.mp4') return json({},404); q.delete('file');}
+    if(path==='/api/study-videos') {
+        if(q.has('file') && q.get('file')!=='N-110.mp4') return json({},404);
+        const catalog=cat.routes[path];
+        return recurso(catalog.file,request,catalog.mime);
+    }
     q.sort();
     let record=cat.routes[path+(q.size?'?'+q:'')];
     if(!record && !path.startsWith('/api/')) record=cat.routes[path];
