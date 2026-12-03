@@ -120,7 +120,7 @@ self.addEventListener('fetch', event => {
     if(/^\/estudio-alauda(?:\/|$)/.test(url.pathname)) return;
     const local=url.pathname.startsWith(scope.pathname)?url.pathname.slice(scope.pathname.length):null;
     if(local!==null && /^(granada|murcia|alauda)(\/|$)/.test(local)) return;
-    if(local!==null && (['','index.html','cliente-pages.js','sw.js','medir-informe.js','editor-recortes.js','editor-worker.js'].includes(local)
+    if(local!==null && (['','index.html','estudios.html','cliente-pages.js','sw.js','medir-informe.js','editor-recortes.js','editor-worker.js'].includes(local)
         || local.startsWith('obj/') || local===catalogUrl.pathname.slice(scope.pathname.length))) return;
     event.respondWith(resolver(event.request,url).catch(()=>json({error:'No se pudo cargar el recurso del estudio'},503)));
 });
