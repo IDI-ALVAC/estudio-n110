@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="es" data-edicion="pages">
+<head><base href="./">
+<script src="cliente-pages.js"></script>
+<script src="cliente-datos.js"></script>
+<script src="rutas-murcia.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALVAC · Plataforma Vial — Estudio de carreteras</title>
+    <link rel="icon" href="data:,">
+
+    <!-- OpenLayers 9 -->
+    <link rel="stylesheet" href="vendor/ol/ol.css">
+    <script src="vendor/ol/ol.js"></script>
+    <link rel="stylesheet" href="vendor/pannellum/pannellum.css">
+    <script src="vendor/pannellum/pannellum.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+
+    <style>
+    .study-review { margin:8px 0; border-top:1px solid var(--border); padding-top:6px; }
+    .study-review summary { cursor:pointer; color:var(--accent); padding:5px 0; }
+    .study-review .f-label { margin-top:5px; }
+    .study-review img { display:block; max-width:100%; max-height:240px; margin:auto; object-fit:contain; }
+    /* ════════════════════════════════════════════
+       TOKENS Y RESET
+    ════════════════════════════════════════════ */
+    :root {
+        --azul:       #1995DC;
+        --texto:      #1A2733;
+        --tenue:      #6B7A88;
+        --borde:      #B9C4CF;
+        --fila:       #EFF3FB;
+        --tabla:      #507CD1;
+        --derivado:   #0F7A86;
+        --ia:         #7B3FA0;
+        --ok:         #2E7D32;
+        --aviso:      #B26A00;
+        --error:      #C62828;
+        --verde:      #EAF3E3;
+        --verde-txt:  #4A6B38;
+
+        /* estado APARENTE de las señales del vídeo (heurística de color, no
+           inspección): tesela del pictograma en el mapa y leyenda (21/10/2026) */
+        --estado-bueno:       #2E7D32;
+        --estado-aceptable:   #E0A100;
+        --estado-degradacion: #C62828;
+        --estado-sin-datos:   #8A96A3;
+        /* sombra de las leyendas flotantes del mapa (map-legend.js) */
+        /* firme por tramos de 100 m (21/10/2026, firme-tramos.js): patología
+           más grave DETECTADA, indicio sin revisar. Mismos valores que
+           tramos.PALETA_FIRME (el PDF usa el literal). */
+        --firme-bache:        #1f2329;
+        --firme-malla:        #c62828;
+        --firme-mixta:        #ef6c00;
+        --firme-transversal:  #f9a825;
+        --firme-longitudinal: #fdd835;
+        --firme-reparacion:   #1e88e5;
+        --firme-sin-indicios: #43a047;
+        --firme-sin-dato:     #9e9e9e;
+        /* contención y balizamiento (21/10/2026, contencion-balizamiento.js):
+           color por TIPO (clase del modelo), nunca por estado (NO EVALUADO).
+           Solo clases del peso promovido; BA = «Barrera metálica (sin confirmar)». */
+        --va-barrera-metalica: #C2185B;
+        --va-pretil:           #6D4C41;
+        --va-poste:            #455A64;
+        --va-terminal:         #F4511E;
+        --va-hito-arista:      #00897B;
+        --va-hito-barrera:     #3949AB;
+        --va-captafaro:        #FFB300;
+        --va-baliza:           #7CB342;
+        --va-panel:            #1565C0;
+        /* contorno de los recuadros VA sobre el vídeo */
+        --va-caja-contorno:    rgba(0,0,0,.6);
+        /* locución del técnico (21/10/2026, locucion.js): subtítulo sobre el
+           fondo negro de #vp-subtitle y frase que suena en el panel */
+        --locucion-sub-texto:  #FFFFFF;
+        --locucion-sub-rotulo: #C9D3DC;
+        --locucion-activa:     #E3F1FB;
+        /* orden del mapa (21/10/2026, orden-mapa.js): insignias de elementos
+           agrupados por debajo de z16 (señales y balizamiento) */
+        --orden-grupo-senales:      #1A2733;
+        --orden-grupo-balizamiento: #00897B;
+
+        /* nombres históricos del GIS, remapeados al tema claro */
+        --bg0:      #ffffff;
+        --bg1:      #f7f9fc;
+        --bg2:      #eff3fb;
+        --bg3:      #e3e9f2;
+        --bg4:      #d5dde8;
+        --border:   #b9c4cf;
+        --accent:   #1995dc;
+        --accent2:  #1995dc;
+        --accent3:  #0f7a86;
+        --text0:    #1a2733;
+        --text1:    #3a4f63;
+        --text2:    #6b7a88;
+        --danger:   #c62828;
+        --warning:  #b26a00;
+        --success:  #2e7d32;
+        --sidebar-w: 300px;
+        --result-w:  320px;
+        --toolbar-h: 44px;
+        --status-h:  26px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: 'Segoe UI', Tahoma, system-ui, sans-serif; font-size: 13px; background: var(--bg0); color: var(--text0); }
+    button { cursor: pointer; font-family: inherit; }
+
+    #shell { display: flex; flex-direction: column; height: 100vh; width: 100%; }
+    input, select { font-family: inherit; }
+
+    /* ════════════════════════════════════════════
+       LAYOUT
+    ════════════════════════════════════════════ */
+    #app { display: flex; flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; }
+
+    /* ────── SIDEBAR IZQUIERDO ────── */
+    #sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--bg1);
+        display: flex;
+        flex-direction: column;
+        z-index: 200;
+        transition: margin-left .25s ease;
+        position: relative;
+    }
+    #sidebar.collapsed { margin-left: calc(-1 * var(--sidebar-w)); }
+
+    /* ────── CENTRO (toolbar + mapa + status) ────── */
+    #center {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        position: relative;
+    }
+
+    /* ────── PANEL RESULTADOS (derecho) ────── */
+    #results-panel {
+        width: var(--result-w);
+        background: var(--bg1);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        z-index: 200;
+        transition: margin-right .25s ease;
+        margin-right: calc(-1 * var(--result-w));
+    }
+    #results-panel.open { margin-right: 0; }
+
+    /* ════════════════════════════════════════════
+       BUSCADOR DE DIRECCIONES
+    ════════════════════════════════════════════ */
+    #search-box {
+        padding: 8px 10px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        position: relative;
+    }
+    #search-box .search-wrap {
+        display: flex;
+        align-items: center;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        transition: border-color .2s;
+    }
+    #search-box .search-wrap:focus-within { border-color: var(--accent); }
+    #search-input {
+        flex: 1;
+        background: none;
+        border: none;
+        color: var(--text0);
+        padding: 6px 10px;
+        outline: none;
+        font-size: 12px;
+    }
+    #search-input::placeholder { color: var(--text2); }
+    #search-btn {
+        background: none;
+        border: none;
+        color: var(--accent);
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+    #search-results {
+        position: absolute;
+        left: 10px; right: 10px; top: calc(100% - 4px);
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 0 0 6px 6px;
+        z-index: 999;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+    }
+    .search-result-item {
+        padding: 8px 12px;
+        color: var(--text1);
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+    }
+    .search-result-item:hover { background: var(--bg4); color: var(--text0); }
+    .search-result-item:last-child { border-bottom: none; }
+
+    /* ════════════════════════════════════════════
+       TABS
+    ════════════════════════════════════════════ */
+    #sidebar-tabs {
+        display: flex;
+        background: var(--bg0);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+    }
+    .stab {
+        flex: 1;
+        padding: 7px 2px 6px;
+        text-align: center;
+        color: var(--text2);
+        font-size: 10px;
+        border-bottom: 2px solid transparent;
+        transition: all .2s;
+    }
+    .stab i { display: block; font-size: 14px; margin-bottom: 2px; }
+    .stab:hover { color: var(--text1); background: var(--bg2); }
+    .stab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--bg1); }
+
+    .tab-pane { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+    .tab-pane.active { display: flex; }
+    .tab-pane::-webkit-scrollbar { width: 4px; }
+    .tab-pane::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ════════════════════════════════════════════
+       GALERÍA DE CAPAS BASE
+    ════════════════════════════════════════════ */
+    #basemap-gallery {
+        padding: 10px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+    }
+    .gallery-title {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: var(--text2);
+        margin-bottom: 8px;
+    }
+    .basemap-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+    .bm-thumb {
+        aspect-ratio: 1;
+        border-radius: 5px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        overflow: hidden;
+        position: relative;
+        transition: border-color .2s;
+    }
+    .bm-thumb.active { border-color: var(--accent); }
+    .bm-placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding-bottom: 12px;
+        background: var(--bg3);
+        color: var(--text2);
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .bm-thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+    .bm-thumb .bm-label {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: rgba(0,0,0,.65);
+        color: #fff;
+        font-size: 9px;
+        text-align: center;
+        padding: 2px;
+        line-height: 1.2;
+    }
+
+    /* ════════════════════════════════════════════
+       ÁRBOL DE CAPAS
+    ════════════════════════════════════════════ */
+    #layer-tree { padding: 8px; }
+
+    .lgroup {
+        margin-bottom: 6px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .lgroup-hdr {
+        background: var(--bg3);
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: var(--text1);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        user-select: none;
+    }
+    .lgroup-hdr:hover { background: var(--bg4); }
+    .lgroup-hdr i.gi { color: var(--accent); width: 14px; }
+    .lgroup-hdr .badge {
+        margin-left: auto;
+        background: var(--accent2);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 9px;
+        padding: 1px 6px;
+        font-weight: 700;
+    }
+    .lgroup-hdr .chevron { font-size: 10px; color: var(--text2); transition: transform .2s; }
+    .lgroup-hdr.collapsed .chevron { transform: rotate(-90deg); }
+
+    .lgroup-body { background: var(--bg2); }
+    .lgroup-body.collapsed { display: none; }
+
+    /* Secciones de la pestaña Estudio */
+    .estudio-sec { padding: 10px; }
+    .estudio-sec > .f-btn { width: 100%; }
+    .estudio-sec > .f-btn + .f-btn { margin-top: 6px; }
+    #study-open-inventory { margin-top: 6px; }
+    #study-open-inventory[hidden] { display: none; }
+    .estudio-sec .sec-sep { border-top: 1px solid var(--border); margin: 10px 0; }
+    .estudio-sec .sec-hint { color: var(--text2); font-size: 11px; line-height: 1.5; }
+    #cenital-status:empty { display:none; }
+    #cenital-viewer .cenital-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    #cenital-viewer .cenital-heading strong { font-size:13px; font-weight:600; }
+    #cenital-close { border:0; border-radius:5px; background:transparent; color:var(--text2); cursor:pointer; width:26px; height:26px; font-size:20px; }
+    #cenital-close:hover { background:var(--bg3); color:var(--text1); }
+    #cenital-time { color:var(--text2); font-size:11px; padding-bottom:4px; }
+    #cenital-viewer .cenital-controls { display:flex; align-items:center; gap:8px; margin-top:6px; }
+    #cenital-viewer .cenital-controls .f-btn { flex:1; }
+    #cenital-viewer .cenital-follow { display:inline-flex; align-items:center; gap:7px; font-size:11px; color:var(--text2); padding-top:5px; }
+    #cenital-viewer .cenital-follow input { margin:0; accent-color:var(--azul); }
+
+    .litem {
+        padding: 6px 10px 6px 14px;
+        border-bottom: 1px solid var(--border);
+    }
+    .litem:last-child { border-bottom: none; }
+    .litem:hover { background: var(--bg3); }
+
+    .litem-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .litem-top input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+    .litem-top label { flex: 1; color: var(--text1); cursor: pointer; font-size: 12px; }
+    .litem-top .lcount { font-size: 10px; color: var(--text2); }
+
+    .litem-dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    /* Slider de opacidad */
+    .litem-opacity {
+        display: none;
+        margin-top: 5px;
+        padding-left: 22px;
+        align-items: center;
+        gap: 8px;
+    }
+    /* Control de opacidad desactivado a petición: nunca se muestra */
+    .litem:hover .litem-opacity,
+    .litem-opacity.visible { display: none; }
+    .litem-opacity input[type=range] {
+        flex: 1;
+        accent-color: var(--accent);
+        height: 3px;
+        cursor: pointer;
+    }
+    .litem-opacity .opacity-val { font-size: 10px; color: var(--text2); min-width: 26px; }
+
+    /* ════════════════════════════════════════════
+       PANEL FILTROS
+    ════════════════════════════════════════════ */
+    #filter-pane { padding: 10px; }
+
+    .filter-block {
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .filter-block-hdr {
+        background: var(--bg3);
+        padding: 7px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text1);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .filter-block-hdr i { color: var(--accent); }
+    .filter-block-body { background: var(--bg2); padding: 10px; }
+
+    .f-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; display: block; }
+    .f-input {
+        width: 100%;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text0);
+        padding: 5px 8px;
+        font-size: 12px;
+        outline: none;
+        margin-bottom: 8px;
+    }
+    .f-input:focus { border-color: var(--accent); }
+    .f-row { display: flex; gap: 6px; }
+    .f-row .f-input { margin-bottom: 0; }
+
+    .f-check-group { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .f-chip {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        color: var(--text2);
+        background: var(--bg3);
+        transition: all .15s;
+    }
+    .f-chip.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+    .f-btn {
+        width: 100%;
+        padding: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 4px;
+        transition: background .2s;
+    }
+    .f-btn:hover:not(:disabled) { filter: brightness(1.07); }
+    .f-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .f-btn.secondary {
+        background: var(--bg3);
+        color: var(--text1);
+        border: 1px solid var(--border);
+        margin-top: 4px;
+    }
+    .f-btn.secondary:hover { background: var(--bg4); }
+
+    /* Fichas y controles de Estudio. */
+    .f-input { background: var(--bg0); }
+    #video-pane .lgroup { border: 1px solid var(--borde); border-radius: 4px; margin-bottom: 10px; }
+    #video-pane .lgroup-hdr { width: 100%; border: 0; color: var(--texto); background: var(--fila); text-align: left; }
+    #video-pane .lgroup-hdr:focus-visible { outline-offset: -2px; }
+    #video-pane .lgroup-body { background: var(--bg0); }
+    .study-guide { border: 1px solid var(--borde); border-left: 3px solid var(--azul);
+        background: var(--bg0); padding: 10px; margin-bottom: 10px; line-height: 1.5; }
+    .study-guide h2 { font-size: 14px; color: var(--texto); margin-bottom: 5px; }
+    .study-guide p { font-size: 11px; color: var(--tenue); }
+    .study-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .study-actions .f-btn { flex: 1; width: auto; }
+    .technical-report { background:var(--bg0); color:var(--texto); padding:20px; max-width:1000px; margin:0 auto; }
+    .technical-report header { border-bottom:3px solid var(--azul); padding-bottom:12px; margin-bottom:16px; }
+    .technical-report .report-brand { color:var(--azul); font-weight:700; letter-spacing:1px; font-size:13px; }
+    .technical-report h2 { font-size:21px; line-height:1.3; margin:8px 0; }
+    .technical-report h3 { color:var(--azul); font-size:15px; margin:20px 0 8px; }
+    .technical-report p { margin:6px 0; }
+    .technical-report .report-notice { border-left:4px solid var(--aviso); background:var(--fila); padding:10px 12px; margin:12px 0; }
+    .technical-report .report-notice ul { padding-left:18px; margin:6px 0; }
+    .technical-report th { position:sticky; top:0; }
+    .technical-report td { overflow-wrap:anywhere; max-width:360px; }
+    .technical-report details { margin:16px 0; border:1px solid var(--borde); padding:10px; }
+    .technical-report summary { cursor:pointer; font-weight:600; color:var(--azul); }
+    #report-document {
+        --report-ink: #18334b;
+        --report-link: #145983;
+        --report-muted: #485e70;
+        --report-line: #cfdee9;
+        --report-surface: #f3f8fc;
+        --report-bar: #287ca1;
+        --report-alert: #744a13;
+        --report-alert-bg: #fff4df;
+        --report-alert-line: #d9b27a;
+    }
+    #rw-body { container: report-window / inline-size; background: var(--bg1); }
+    #rw-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rw-bar .win-controls { flex-shrink: 0; }
+    #report-export-actions { flex-shrink: 0; }
+    @media (max-width: 540px) {
+        #report-window:not([data-max="1"]):not([data-min="1"]) {
+            inset: 46px 6px 6px !important;
+            width: auto !important;
+            height: auto !important;
+        }
+        #rw-body { padding: 6px !important; }
+    }
+
+    /* ════════════════════════════════════════════
+       PANEL HERRAMIENTAS
+    ════════════════════════════════════════════ */
+    #tools-pane { padding: 10px; }
+
+    .tool-section { margin-bottom: 12px; }
+    .tool-section-title {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: var(--text2);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+    }
+    .tool-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 4px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--text1);
+        font-size: 12px;
+        transition: all .15s;
+        text-align: left;
+    }
+    .tool-btn:hover { background: var(--bg4); border-color: var(--accent); color: var(--accent); }
+    .tool-btn.active { background: rgba(13,110,253,.15); border-color: var(--accent2); color: var(--accent); }
+    .tool-btn i { width: 16px; text-align: center; color: var(--accent); font-size: 13px; }
+    .tool-btn kbd {
+        margin-left: auto;
+        background: var(--bg0);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        padding: 1px 4px;
+        font-size: 10px;
+        color: var(--text2);
+        font-family: monospace;
+    }
+
+    /* PK Finder */
+    #pk-pane { padding: 10px; }
+    .pk-form { display: flex; flex-direction: column; gap: 6px; }
+    .pk-form .f-label { margin-bottom: 2px; }
+
+    /* ════════════════════════════════════════════
+       TOOLBAR SUPERIOR DEL MAPA
+    ════════════════════════════════════════════ */
+    #map-toolbar {
+        height: var(--toolbar-h);
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 8px;
+        flex-shrink: 0;
+        z-index: 100;
+    }
+    .tb-btn {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--text1);
+        padding: 4px 8px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all .15s;
+        white-space: nowrap;
+    }
+    .tb-btn:hover { background: var(--bg4); color: var(--accent); }
+    .tb-btn.active { background: rgba(13,110,253,.18); border-color: var(--accent2); color: var(--accent); }
+    .tb-btn i { font-size: 13px; }
+    #study-basemap { min-width:0; max-width:145px; }
+    .tb-sep { width: 1px; height: 22px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
+    #tb-spacer { flex: 1; }
+
+    #tb-title { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0 8px; letter-spacing: .3px; }
+
+    #coords-bar {
+        font-size: 11px;
+        font-family: 'Cascadia Code', 'Fira Mono', monospace;
+        color: var(--text2);
+        background: var(--bg0);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 3px 8px;
+        min-width: 220px;
+        text-align: right;
+    }
+
+    /* ════════════════════════════════════════════
+       MAPA
+    ════════════════════════════════════════════ */
+    #map-wrap { flex: 1; position: relative; }
+    #map { width: 100%; height: 100%; }
+
+    /* Controles OL restyled */
+    .ol-zoom { top: 10px !important; right: 10px !important; left: auto !important; }
+    .ol-zoom button {
+        background: var(--bg2) !important;
+        color: var(--accent) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 4px !important;
+        margin: 1px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 16px !important;
+        line-height: 28px !important;
+    }
+    .ol-zoom button:hover { background: var(--bg3) !important; }
+
+    .ol-attribution {
+        background: rgba(15,25,35,.82) !important;
+        color: var(--text2) !important;
+        font-size: 10px !important;
+        border-radius: 4px 0 0 0 !important;
+    }
+    .ol-attribution a { color: var(--accent) !important; }
+    .ol-scale-line { background: rgba(15,25,35,.75) !important; border-radius: 4px !important; bottom: 28px !important; left: 8px !important; }
+    .ol-scale-line-inner { border-color: var(--accent) !important; color: var(--text1) !important; font-size: 10px !important; }
+
+    /* Overview map */
+    .ol-overviewmap {
+        background: var(--bg2) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 6px !important;
+        bottom: 28px !important;
+        right: 8px !important;
+        left: auto !important;
+        top: auto !important;
+    }
+    .ol-overviewmap.ol-collapsed button { color: var(--accent) !important; }
+
+    /* ════════════════════════════════════════════
+       POPUP
+    ════════════════════════════════════════════ */
+    .ol-popup {
+        position: absolute;
+        background: var(--bg2);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        min-width: 230px;
+        max-width: 300px;
+        box-shadow: 0 6px 24px rgba(26,39,51,.18);
+        font-size: 12px;
+        pointer-events: all;
+    }
+    .ol-popup::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 8px solid transparent;
+        border-top-color: var(--accent);
+        border-bottom: none;
+    }
+    .popup-hdr {
+        background: var(--azul);
+        padding: 8px 12px;
+        border-radius: 7px 7px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .popup-hdr span { font-weight: 600; color: #fff; font-size: 12px; }
+    .popup-hdr button { background: none; border: none; color: rgba(255,255,255,.8); font-size: 17px; line-height: 1; }
+    .popup-hdr button:hover { color: #fff; }
+    .popup-body { padding: 8px 12px; }
+    .popup-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .popup-row:last-child { border-bottom: none; }
+    .popup-k { color: var(--text2); white-space: nowrap; }
+    .popup-v { color: var(--text0); font-weight: 500; text-align: right; }
+    .popup-actions { display: flex; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--border); }
+    .popup-actions:has(.accident-video-action) { flex-wrap:wrap; }
+    .popup-actions:has(.accident-video-action) .popup-action-btn { flex:1 1 auto; }
+    .popup-actions:has(.accident-video-action) .accident-video-action,
+    .popup-actions:has(.accident-video-action) .accident-terrain-action { order:-1; flex:1 1 40%; border-color:var(--accent); }
+    .accident-gps-note { margin:6px 0; font-size:11px; color:var(--text2); }
+    .accident-details summary { cursor:pointer; color:var(--accent); margin-top:6px; }
+    .popup-action-btn {
+        flex: 1;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text1);
+        padding: 5px 6px;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        transition: all .15s;
+    }
+    .popup-action-btn:hover { background: var(--bg4); color: var(--accent); }
+    .popup-action-btn i { font-size: 11px; }
+
+    /* ════════════════════════════════════════════
+       PANEL RESULTADOS (derecho)
+    ════════════════════════════════════════════ */
+    #results-panel .rp-hdr {
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    #results-panel .rp-hdr span { flex: 1; font-weight: 600; font-size: 13px; color: var(--accent); }
+    #results-panel .rp-hdr button { background: none; border: none; color: var(--text2); font-size: 16px; }
+    #results-panel .rp-hdr button:hover { color: var(--text0); }
+
+    #results-list { flex: 1; overflow-y: auto; padding: 8px; }
+    #results-list::-webkit-scrollbar { width: 4px; }
+    #results-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .result-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 6px;
+        cursor: pointer;
+        transition: border-color .15s;
+        overflow: hidden;
+    }
+    .result-card:hover { border-color: var(--accent); }
+    .result-card.selected { border-color: var(--accent); background: rgba(79,195,247,.06); }
+
+    .rc-hdr {
+        padding: 7px 10px;
+        background: var(--bg3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text0);
+    }
+    .rc-hdr i { color: var(--accent); }
+    .rc-body { padding: 6px 10px; }
+    .rc-row { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; color: var(--text1); }
+    .rc-row span:first-child { color: var(--text2); }
+    .rc-severity {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 10px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+    .sev-muertos { background: #1a1a1a; color: #ccc; border: 1px solid #444; }
+    .sev-heridos-graves { background: rgba(231,76,60,.2); color: #e74c3c; border: 1px solid #e74c3c; }
+    .sev-heridos-leves { background: rgba(243,156,18,.2); color: #f39c12; border: 1px solid #f39c12; }
+    .sev-sin-victimas { background: rgba(46,204,113,.2); color: #2ecc71; border: 1px solid #2ecc71; }
+
+    #rp-empty {
+        text-align: center;
+        color: var(--text2);
+        padding: 40px 20px;
+        font-size: 12px;
+    }
+    #rp-empty i { display: block; font-size: 32px; margin-bottom: 10px; color: var(--border); }
+
+    /* Estadísticas de resultados */
+    #rp-stats {
+        background: var(--bg2);
+        border-top: 1px solid var(--border);
+        padding: 8px 14px;
+        font-size: 11px;
+        color: var(--text2);
+        flex-shrink: 0;
+        display: flex;
+        gap: 12px;
+    }
+    #rp-stats span { display: flex; align-items: center; gap: 4px; }
+    #rp-stats i { color: var(--accent); }
+
+    /* ════════════════════════════════════════════
+       CONTEXT MENU
+    ════════════════════════════════════════════ */
+    #ctx-menu {
+        position: fixed;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 0;
+        z-index: 9999;
+        min-width: 180px;
+        box-shadow: 0 8px 24px rgba(26,39,51,.16);
+        display: none;
+    }
+    .ctx-item {
+        padding: 7px 14px;
+        color: var(--text1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        transition: background .1s;
+    }
+    .ctx-item:hover { background: var(--bg4); color: var(--text0); }
+    .ctx-item i { color: var(--accent); width: 14px; text-align: center; }
+    .ctx-sep { height: 1px; background: var(--border); margin: 3px 0; }
+
+    /* ════════════════════════════════════════════
+       MEDICIÓN TOOLTIP
+    ════════════════════════════════════════════ */
+    .measure-tooltip {
+        background: rgba(15,25,35,.9);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        padding: 3px 8px;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    /* ════════════════════════════════════════════
+       STATUS BAR
+    ════════════════════════════════════════════ */
+    #status-bar {
+        height: var(--status-h);
+        background: var(--bg0);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 12px;
+        font-size: 11px;
+        color: var(--text2);
+        flex-shrink: 0;
+        z-index: 100;
+    }
+    #status-bar .sb-item { display: flex; align-items: center; gap: 4px; }
+    #status-bar .sb-item i { color: var(--accent); font-size: 10px; }
+    #status-bar .sb-sep { width: 1px; height: 14px; background: var(--border); }
+    #status-right { margin-left: auto; color: var(--border); font-size: 10px; }
+
+    /* ════════════════════════════════════════════
+       TOAST + LOADING
+    ════════════════════════════════════════════ */
+    #toast {
+        position: fixed;
+        bottom: 36px;
+        left: 50%;
+        transform: translateX(-50%) translateY(12px);
+        background: var(--bg3);
+        border: 1px solid var(--accent);
+        color: var(--text0);
+        padding: 9px 20px;
+        border-radius: 20px;
+        font-size: 12px;
+        z-index: 9999;
+        opacity: 0;
+        transition: all .25s;
+        pointer-events: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #loading-indicator {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
+        color: var(--accent);
+        z-index: 500;
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+    #loading-indicator.show { display: flex; }
+    .mini-spin {
+        width: 12px; height: 12px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ════════════════════════════════════════════
+       CHIPS DE FILTRO ACTIVO (encima del mapa)
+    ════════════════════════════════════════════ */
+    #active-filters {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        z-index: 200;
+        pointer-events: none;
+    }
+    .filter-chip {
+        background: rgba(13,110,253,.85);
+        color: #fff;
+        border-radius: 12px;
+        padding: 3px 10px 3px 8px;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        pointer-events: all;
+        cursor: pointer;
+    }
+    .filter-chip i { font-size: 10px; }
+
+    /* ════════════════════════════════════════════
+       REPRODUCTOR DE VÍDEO FLOTANTE
+    ════════════════════════════════════════════ */
+    #video-player {
+        position: absolute;
+        left: 12px;
+        bottom: 40px;
+        width: 560px;
+        height: 380px;
+        max-width: 96vw;
+        max-height: 92vh;
+        min-width: 280px;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg1);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        overflow: hidden;
+        z-index: 600;
+        box-shadow: 0 8px 30px rgba(26,39,51,.18);
+    }
+    #vp-bar { flex: 0 0 auto; }
+    #vp-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        cursor: move;
+        user-select: none;
+        font-size: 12px;
+    }
+    #vp-title { color: var(--text1); font-weight: 600; }
+    #vp-readout {
+        margin-left: auto;
+        font-family: 'Cascadia Code','Fira Mono',monospace;
+        font-size: 10px;
+        color: var(--accent);
+        text-align: right;
+    }
+    #vp-close { background: none; border: none; color: var(--text2); font-size: 15px; }
+    #vp-close:hover { color: var(--text0); }
+    /* El vídeo cede altura al subtítulo y su rótulo también al reducir la ventana. */
+    #video-player.sin-inventario-video #vision-overlay,
+    #video-player.sin-inventario-video #sign-overlay { visibility: hidden; }
+    /* Mantener el video en composicion al superponer SVG y restaurar la ventana. */
+    #vp-video { display: block; width: 100%; flex: 1 1 auto; min-height: 0;
+                max-height: none; object-fit: contain; background: #000; filter: brightness(1.0001); }
+    #vp-imagen-compuesta { position: absolute; object-fit: contain; pointer-events: none;
+                           z-index: 0; background: #000; }
+    #vp-imagen-compuesta[hidden] { display: none; }
+    #vp-video.vp-imagen-compuesta-activa { position: relative; z-index: 1; object-fit: none;
+                                            object-position: 100000px 100000px; background: transparent; filter: none; }
+    #vp-seek-form, #vp-pk-form {
+        display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center;
+        gap: 5px; padding: 5px 10px; border-top: 1px solid var(--border);
+        font-size: 11px; background: var(--bg2);
+    }
+    #vp-seek-time, #vp-pk-input {
+        width: 78px; min-width: 0; padding: 3px 5px;
+        border: 1px solid var(--border); border-radius: 4px;
+        background: var(--bg1); color: var(--text1); font: inherit;
+    }
+    #vp-seek-time[aria-invalid="true"], #vp-pk-input[aria-invalid="true"] { border-color: var(--danger); }
+    #vp-inventory[aria-pressed="true"] { background:var(--accent); color:var(--bg0); }
+    #vp-seek-button, #vp-pk-button, #vp-inventory {
+        padding: 3px 9px; border: 1px solid var(--accent); border-radius: 4px;
+        background: var(--bg1); color: var(--accent); font: inherit; cursor: pointer;
+    }
+    #vp-seek-time:focus-visible, #vp-seek-button:focus-visible, #vp-pk-input:focus-visible,
+    #vp-pk-button:focus-visible, #vp-inventory:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 1px;
+    }
+    #vp-seek-feedback, #vp-pk-feedback { flex: 1 1 150px; color: var(--text2); }
+    #vp-seek-feedback { color: var(--danger); }
+    #vp-seek-feedback:empty, #vp-pk-feedback:empty { display: none; }
+    #vp-detection-categories:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 12px; padding:4px 10px; background:var(--bg2); font-size:12px; }
+    #vp-detection-categories label { white-space:nowrap; cursor:pointer; }
+    #vp-subtitle {
+        display: none;
+        flex: 0 0 auto;
+        padding: 6px 10px;
+        background: rgba(0,0,0,.78);
+        color: #fff;
+        font-size: 13px;
+        line-height: 1.35;
+        text-align: center;
+        min-height: 0;
+        overflow-wrap: anywhere;
+    }
+    #vp-subtitle.show { display: block; }
+
+    /* Vídeo en pantalla completa: el contenedor llena la pantalla para que el
+       overlay de señales (hijo de #video-player) se siga viendo encima. */
+    #video-player:fullscreen,
+    #video-player.vp-fullscreen {
+        width: 100vw; height: 100vh; max-width: none;
+        left: 0; top: 0; border-radius: 0; border: none;
+    }
+    #video-player:fullscreen #vp-video,
+    #video-player.vp-fullscreen #vp-video { max-height: none; flex: 1 1 auto; }
+
+    /* Lista de segmentos de transcripción */
+    .tr-item {
+        display: flex; gap: 8px; align-items: flex-start;
+        padding: 6px 8px; margin-bottom: 4px;
+        background: var(--bg2); border: 1px solid var(--border);
+        border-radius: 5px; cursor: pointer; font-size: 11px;
+        transition: border-color .15s, background .15s;
+    }
+    .tr-item:hover { border-color: var(--accent); }
+    .tr-item.active { border-color: var(--accent3); background: rgba(0,229,176,.08); }
+    .tr-item .tr-time {
+        color: var(--accent); font-family: monospace; font-size: 10px;
+        flex-shrink: 0; padding-top: 1px;
+    }
+    .tr-item .tr-text { color: var(--text1); }
+    .tr-item.no-gps .tr-time { color: var(--text2); }
+
+    /* Marcador de voz en el mapa */
+    @keyframes speakPulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* Ventana de transcripción en vivo */
+    #transcript-window {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        width: 320px;
+        max-width: 42vw;
+        max-height: 56vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg1);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        overflow: hidden;
+        z-index: 600;
+        box-shadow: 0 8px 30px rgba(26,39,51,.18);
+    }
+    #tw-bar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 7px 10px; background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        cursor: move; user-select: none; font-size: 12px; flex-shrink: 0;
+    }
+    #tw-title { color: var(--text1); font-weight: 600; }
+    #tw-state { margin-left: 10px; font-size: 10px; color: var(--accent3); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+    #tw-close { background: none; border: none; color: var(--text2); font-size: 15px; }
+    #tw-close:hover { color: var(--text0); }
+    #tw-list { padding: 8px; overflow-y: auto; flex: 1; }
+    #tw-list::-webkit-scrollbar { width: 4px; }
+    #tw-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    #tw-list .tr-empty { color: var(--text2); font-size: 11px; text-align: center; padding: 20px 10px; }
+    .tw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent3); animation: speakPulse 1s infinite; }
+
+    /* Visor de foto */
+    #photo-viewer {
+        position: absolute;
+        right: 12px;
+        bottom: 40px;
+        width: 360px;
+        max-width: 44vw;
+        background: var(--bg1);
+        border: 1px solid var(--accent3);
+        border-radius: 8px;
+        overflow: hidden;
+        z-index: 600;
+        box-shadow: 0 8px 30px rgba(26,39,51,.18);
+    }
+    #pv-bar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 6px 10px; background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        cursor: move; user-select: none; font-size: 12px;
+    }
+    #pv-title { color: var(--text1); font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #pv-readout { margin-left: 10px; font-size: 10px; color: var(--accent3); font-family: monospace; white-space: nowrap; }
+    #pv-close { background: none; border: none; color: var(--text2); font-size: 15px; }
+    #pv-close:hover { color: var(--text0); }
+    #pv-img { display: block; width: 100%; max-height: 38vh; object-fit: contain; background: #000; }
+    #pv-nav { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 5px; background: var(--bg2); }
+    #pv-nav button { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; color: var(--text1); padding: 3px 12px; }
+    #pv-nav button:hover { background: var(--bg4); color: var(--accent3); }
+    #pv-pos { font-size: 11px; color: var(--text2); min-width: 60px; text-align: center; }
+
+    /* Marcador del coche */
+    @keyframes carPulse { 0%{opacity:.5} 50%{opacity:1} 100%{opacity:.5} }
+
+    /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+        :root { --sidebar-w: 260px; --result-w: 280px; }
+    }
+        /* Ficha de estación del perfil. */
+        .pf-dashboard { margin-bottom: 12px; color: var(--text0); }
+        .pf-station { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; padding: 4px 0 10px; }
+        .pf-station span, .pf-metric-label, .pf-secondary span { font-size: 12px; font-weight: 600; color: var(--text2); }
+        .pf-station strong { font-size: 21px; font-variant-numeric: tabular-nums; }
+        .pf-station small, .pf-metric-detail, .pf-secondary small { font-size: 11px; color: var(--text2); }
+        .pf-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
+        .pf-metric { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg2); }
+        .pf-metric-value { margin: 5px 0; font-size: 22px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .pf-metric-detail { line-height: 1.35; }
+        .pf-secondary { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; padding: 12px 2px 8px; }
+        .pf-secondary > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .pf-secondary strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+        .pf-conditions { margin: 0 0 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.4; color: var(--text2); }
+    </style>
+    <style id="estilo-plataforma">
+    :root {
+        --azul: #165A9E;
+        --texto: #182738;
+        --tenue: #4F6175;
+        --borde: #B8C6D5;
+        --fila: #EEF4FA;
+        --bg2: var(--fila);
+        --bg3: #E4EDF6;
+        --bg4: #D5E2EF;
+        --border: var(--borde);
+        --accent: var(--azul);
+        --accent2: var(--azul);
+        --text0: var(--texto);
+        --text1: #344B61;
+        --text2: var(--tenue);
+        --control-borde: #788DA2;
+        --control-activo: #E5EFF9;
+        --control-hover: #154D85;
+        --radio-control: 3px;
+        --radio-ventana: 5px;
+        --sombra-ventana: 0 6px 22px rgba(24,39,56,.20);
+        --mapa-leyenda-sombra: 0 3px 12px rgba(24,39,56,.17);
+    }
+
+    .app-navigation {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 12px;
+        background: var(--bg0);
+        border-bottom: 1px solid var(--border);
+    }
+    .app-navigation h1 {
+        flex: 0 0 auto;
+        margin-right: 14px;
+        padding-right: 14px;
+        border-right: 1px solid var(--border);
+        font-size: 15px;
+        font-weight: 700;
+    }
+    nav#navegacion {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 4px;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        background: var(--bg0);
+    }
+    nav#navegacion .stab {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 5px 12px;
+        white-space: nowrap;
+        background: var(--bg0);
+        border: 1px solid transparent;
+        border-radius: var(--radio-control);
+        color: var(--text1);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    nav#navegacion .stab:hover { background: var(--bg2); color: var(--text0); }
+    nav#navegacion .stab.active {
+        background: var(--accent);
+        color: var(--bg0);
+        border-color: var(--accent);
+        font-weight: 700;
+    }
+    .service-status { border: 1px solid var(--border); background: var(--bg0); margin-top: 12px; }
+    .service-status summary { cursor: pointer; padding: 8px; font-weight: 600; }
+    .service-status ul { list-style: none; padding: 0 8px 8px; }
+    .service-status .luz { display: flex; gap: 6px; align-items: center; padding: 4px 0; font-size: 12px; }
+    .service-status .luz b { margin-left: auto; text-align: right; }
+    .service-status .punto { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--text2); }
+    .service-status .punto.on { background: var(--ok); }
+    .service-status .punto.off { background: var(--aviso); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .f-btn, .tb-btn, .f-chip, .f-input,
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame {
+        border-radius: var(--radio-control);
+    }
+    .f-btn {
+        min-height: 32px;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        color: var(--bg0);
+    }
+    .f-btn:hover:not(:disabled) { background: var(--control-hover); filter: none; }
+    .f-btn.secondary, .tb-btn, .f-chip, .f-input,
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame {
+        border: 1px solid var(--control-borde);
+        color: var(--text1);
+        background: var(--bg0);
+    }
+    .f-btn.secondary:hover:not(:disabled), .tb-btn:hover, .f-chip:hover,
+    #vp-seek-button:hover, #vp-pk-button:hover, #vp-inventory:hover, #vp-measure-frame:hover {
+        background: var(--bg2);
+        color: var(--accent);
+    }
+    .f-btn:disabled { filter: none; cursor: not-allowed; }
+    #video-pane .lgroup { border-color: var(--control-borde); border-radius: var(--radio-control); }
+    #video-pane .lgroup-hdr {
+        min-height: 40px;
+        padding: 8px 11px;
+        background: var(--bg0);
+        color: var(--text0);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    #video-pane .lgroup-hdr:hover { background: var(--bg2); }
+    #video-pane .lgroup-hdr[aria-expanded="true"] {
+        background: var(--control-activo);
+        color: var(--accent);
+        box-shadow: inset 3px 0 var(--accent);
+    }
+    #video-pane .lgroup-hdr .chevron { margin-left: auto; color: var(--text1); }
+
+    #study-vision-body .estudio-sec { padding:8px 10px; }
+    :is(#study-vision-body, #study-vision-details) details { border-top:1px solid var(--border); }
+    :is(#study-vision-body, #study-vision-details) summary { padding:6px 0; font-size:12px; cursor:pointer; }
+    :is(#study-vision-body, #study-vision-details) details .f-btn { margin-block:3px; }
+    :is(#study-vision-body, #study-vision-details) .f-input { padding:5px 7px; font-size:11px; }
+    :is(#study-vision-body, #study-vision-details) .sec-hint { margin-block:3px; line-height:1.35; }
+    :is(#study-vision-body, #study-vision-details) .sec-hint:empty { display:none; }
+    :is(#study-vision-body, #study-vision-details) .f-label { margin-block:4px 2px; }
+    #study-vision-details {
+        position:fixed; inset:auto 12px 12px auto; z-index:1400; margin:0;
+        width:min(390px, calc(100vw - 24px)); max-height:min(70vh, 550px); overflow:auto;
+        padding:0 12px 12px; color:var(--text1); background:var(--bg0); border:1px solid var(--border);
+        border-radius:var(--radio-ventana); box-shadow:var(--sombra-ventana);
+    }
+    .study-vision-details-heading {
+        position:sticky; top:0; display:flex; align-items:center; justify-content:space-between;
+        gap:10px; padding:8px 0; background:var(--bg0); border-bottom:1px solid var(--border);
+    }
+    .study-vision-details-heading h2 { font-size:14px; }
+    #study-export-picker {
+        width:min(320px,90vw); padding:16px; border:1px solid var(--border);
+        border-radius:5px; background:var(--bg1); color:var(--text0);
+    }
+    #study-export-picker::backdrop { background:#172a4090; }
+    #study-export-picker h2 { margin:0 0 12px; font-size:16px; }
+    #study-export-picker select { margin:4px 0 12px; width:100%; }
+    .study-vision-details-heading .f-btn { margin:0; }
+    #automatic-road-diagram:not([hidden]) { display:block; width:100%; }
+    .automatic-road-schema {
+        display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:2px; margin-block:4px;
+    }
+    .automatic-road-schema > span {
+        display:grid; place-items:center; min-height:46px; padding:4px 2px; text-align:center;
+        font-size:10px; color:var(--text1); background:var(--bg2); border:1px dashed var(--border);
+    }
+    .automatic-road-schema > .road-schema-lane { color:var(--text0); background:var(--bg3); border-style:solid; }
+    .vision-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+    .vision-heading .f-input { width:auto; max-width:45%; }
+    .study-layer-row { display:flex; align-items:center; gap:4px; }
+    .study-layer-row .vision-option { flex:1; min-width:0; }
+    .study-layer-row > .study-layer-export { width:28px; min-height:28px; flex:0 0 28px; padding:4px; margin:0; }
+    #study-vision-body .vision-option[hidden] { display:none; }
+    .vision-option:not([hidden]) { display:flex; align-items:center; gap:6px; min-height:28px; padding:1px 0; border:0; font-size:12px; cursor:pointer; }
+    .vision-option input { flex:none; width:14px; height:14px; margin:0; accent-color:var(--accent); }
+    .vision-option span { margin-left:auto; color:var(--text2); font-size:10px; text-align:right; }
+    .vision-action-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+    :is(#study-vision-body, #study-vision-details) .vision-action-row .f-btn { flex:1 1 auto; width:auto; padding:6px 8px; }
+    #study-compare-points .vision-action-row { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:stretch; margin-top:4px; }
+    #study-compare-points .vision-action-row button { margin:0; min-width:0; white-space:normal; }
+    .study-plan-toggle { display:flex; align-items:center; gap:6px; padding:5px 0; cursor:pointer; font-size:12px; }
+    .study-plan-toggle input { margin:0; accent-color:var(--azul); }
+    #btn-reset-estudio { width: auto; margin: 4px 0 0; padding: 5px 10px; }
+    .tb-btn.active, .f-chip.active, #vp-inventory[aria-pressed="true"] {
+        background: var(--control-activo);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame { padding: 4px 9px; font: inherit; }
+
+    #vp-tools {
+        flex: 0 0 auto;
+        padding: 5px 8px;
+        border-top: 1px solid var(--border);
+        background: var(--bg1);
+        font-size: 12px;
+    }
+    #vp-tools .vp-tools-row, #vp-tools .vp-tools-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    #vp-tools .vp-tools-row { justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; }
+    #vp-tools .vp-tools-actions { max-width: 100%; flex-wrap: wrap; }
+    #vp-tools #vp-seek-form, #vp-tools #vp-pk-form {
+        flex: 0 1 auto;
+        flex-wrap: nowrap;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font: inherit;
+    }
+    #vp-tools label { font-weight: 600; }
+    #vp-tools #vp-seek-time { width: 54px; }
+    #vp-tools #vp-pk-input { width: 66px; }
+    #vp-tools #vp-seek-time, #vp-tools #vp-pk-input {
+        min-height: 27px;
+        background: var(--bg0);
+        border-color: var(--control-borde);
+        border-radius: var(--radio-control);
+    }
+    #vp-tools [aria-invalid="true"] { border-color: var(--danger) !important; }
+    #vp-tools button, #vp-tools .vp-layers-fallback > summary {
+        min-height: 27px;
+        padding: 3px 7px;
+        font: inherit;
+        font-weight: 600;
+    }
+    #vp-layers-toggle, #vp-tools .vp-layers-fallback > summary {
+        border: 1px solid var(--control-borde);
+        border-radius: var(--radio-control);
+        background: var(--bg0);
+        color: var(--text1);
+        cursor: pointer;
+    }
+    #vp-layers-toggle::after { content: ' ▾'; }
+    #vp-layers-toggle:hover, #vp-tools .vp-layers-fallback > summary:hover { background: var(--bg2); color: var(--accent); }
+    #vp-tools .vp-tools-feedback span:not(:empty) { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+    #vp-tools [hidden] { display: none !important; }
+    #vp-tools .vp-tools-row:has(#vp-speed-field) { justify-content: flex-start; align-items: flex-end; gap: 5px 10px; }
+    #vp-tools:has(#vp-speed-field) :is(#vp-seek-form,#vp-pk-form) {
+        display: grid; grid-template-columns: auto auto; gap: 2px 3px; align-items: center;
+    }
+    #vp-tools:has(#vp-speed-field) label { grid-column: 1 / -1; }
+    #vp-tools:has(#vp-speed-field) label, #vp-speed-label {
+        color: var(--text1); font-size: 11px; font-weight: 600; line-height: 1.2;
+    }
+    #vp-speed-field { display: grid; gap: 2px; }
+    #vp-speed-value, #vp-tools:has(#vp-speed-field) :is(#vp-seek-time,#vp-pk-input) {
+        box-sizing: border-box; height: 27px; padding: 3px 6px; border: 1px solid var(--control-borde);
+        border-radius: var(--radio-control); background: var(--bg1); color: var(--text0); font-variant-numeric: tabular-nums;
+    }
+    #vp-speed-value { display: flex; align-items: center; }
+    #vp-pk-reference:not(:empty) { display: block; margin-top: 3px; color: var(--text2); }
+    #vp-layers-menu[popover] {
+        position: fixed;
+        inset: auto;
+        right: clamp(8px, calc(100vw - var(--vp-layers-edge, 0px)), max(8px, calc(100vw - 238px)));
+        width: min(230px, calc(100vw - 16px));
+        margin: 0;
+        overflow: auto;
+        background: var(--bg0);
+        border: 1px solid var(--control-borde);
+        border-radius: var(--radio-ventana);
+        box-shadow: var(--sombra-ventana);
+    }
+    #vp-layers-menu.vp-layers-above { transform: translateY(-100%); }
+    #vp-layers-menu #vp-detection-categories:not([hidden]) {
+        display: grid;
+        gap: 2px;
+        padding: 6px;
+        background: var(--bg0);
+    }
+    #vp-layers-menu #vp-detection-categories label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 27px;
+        padding: 2px 4px;
+        font-weight: 500;
+        white-space: normal;
+    }
+    #vp-layers-menu input { accent-color: var(--accent); }
+
+    #sidebar { border-right: 1px solid var(--border); box-shadow: none; }
+    #sidebar.collapsed, #results-panel:not(.open) { visibility: hidden; }
+    #map-toolbar { background: var(--bg1); padding: 0 10px; overflow-x: auto; scrollbar-width: thin; }
+    #map-toolbar > * { flex-shrink: 0; }
+    .tb-btn { min-height: 29px; }
+    #tb-title { white-space: nowrap; color: var(--text1); }
+    #map-wrap { min-height: 0; }
+    #map { background: var(--bg3); }
+    #map:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .ol-scale-line, .ol-attribution { background: var(--bg0) !important; }
+    .ol-popup, #results-panel, #video-player, #transcript-window, #photo-viewer {
+        border-color: var(--control-borde);
+        border-radius: var(--radio-ventana);
+        background: var(--bg0);
+        box-shadow: var(--sombra-ventana);
+    }
+    #video-player {
+        max-width: calc(100% - 24px);
+        min-width: min(280px, calc(100% - 24px));
+        max-height: calc(100% - 48px);
+        min-height: min(200px, calc(100% - 48px));
+    }
+    #video-player:fullscreen, #video-player.vp-fullscreen { max-width: none; max-height: none; border-radius: 0; }
+    #tw-title { color: var(--text0); overflow-wrap: anywhere; }
+    #vp-title, #vp-readout { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #vp-title { color: var(--text0); flex: 0 1 auto; }
+    #vp-readout { flex: 1 2 auto; }
+    #vp-bar button.win-ctl { flex-shrink: 0; }
+    #vp-bar, #tw-bar, #pv-bar, .popup-hdr { background: var(--bg1); }
+    button.win-ctl {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0 4px;
+        border: 1px solid transparent;
+        border-radius: var(--radio-control);
+        background: transparent;
+        color: var(--text1);
+        font-size: 12px;
+    }
+    button.win-ctl:hover { border-color: var(--border); background: var(--bg2); color: var(--accent); }
+    #map-legends .map-legend { border-radius: var(--radio-ventana); }
+    #map-legends .map-legend-cab {
+        min-height: 28px;
+        background: var(--bg1);
+        border-radius: var(--radio-ventana) var(--radio-ventana) 0 0;
+    }
+    #map-legends .map-legend.plegada .map-legend-cab { border-radius: var(--radio-ventana); }
+    #map-legends .map-legend-cab:hover { background: var(--bg2); }
+    #map-legends .map-legend-valor { font-weight: 600; }
+    #map-legends .map-legend-details > summary { padding: 4px 0; }
+
+    @media (max-width: 1140px) {
+        #coords-bar { display: none; }
+    }
+    @media (max-width: 900px) {
+        #map-toolbar #tb-spacer { display: none; }
+        #results-panel {
+            display: flex;
+            position: absolute;
+            right: 0;
+            top: var(--toolbar-h);
+            bottom: 0;
+            max-width: min(100%, var(--result-w));
+            z-index: 650;
+        }
+        #transcript-window { max-width: calc(100% - 24px); }
+    }
+    @media (max-width: 720px) {
+        .app-navigation { padding-inline: 4px; }
+        .app-navigation h1 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        #tb-title, #tb-title + .tb-sep, .tb-btn .tb-text { display: none; }
+        #sidebar {
+            position: absolute;
+            left: 0;
+            top: var(--toolbar-h);
+            bottom: 0;
+            width: min(280px, calc(100% - 42px));
+            min-width: 0;
+            box-shadow: var(--sombra-ventana);
+            z-index: 660;
+        }
+        #sidebar.collapsed { margin-left: 0; }
+        #video-player:not(:fullscreen):not(.vp-fullscreen) { width: min(560px, calc(100% - 24px)); }
+    }
+    @media (max-width: 560px) {
+        nav#navegacion {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow: visible;
+        }
+        nav#navegacion .stab { justify-content: center; text-align: center; white-space: normal; padding: 4px; }
+        nav#navegacion .stab i { display: none; }
+        #vp-bar { flex-wrap: wrap; }
+        #vp-readout { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #sidebar, #results-panel, .map-legend-flecha, .tb-btn, .f-btn { transition: none; }
+    }
+    :is(#video-player,#nube-window,#pnoa-reference-window,#study-unreal-window) {
+        border: 1px solid var(--border) !important;
+        border-radius: 5px !important;
+        box-shadow: 0 5px 18px #21334436 !important;
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 7px !important;
+        box-sizing: border-box;
+        height: 34px;
+        padding: 3px 8px !important;
+        font-size: 13px;
+        color: var(--text0);
+        background: var(--bg2) !important;
+        border-bottom: 1px solid var(--border);
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) :is(strong,#vp-title,#nw-title) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 650;
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) .win-controls { flex-shrink: 0; }
+    :is(#vp-tools,#nw-ctrl,.pnoa-tools,.unreal-statusbar) {
+        flex: 0 0 auto;
+        color: var(--text1);
+        background: var(--bg1) !important;
+        border-bottom: 1px solid var(--border);
+        padding: 4px 8px !important;
+        font-size: 12px;
+    }
+    .pnoa-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pnoa-navigation label { display: inline-flex; gap: 4px; align-items: center; }
+    .station-location { margin: 3px 0; color: var(--text1); font-size: 11px; }
+    .station-parameters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr));
+        margin: 5px 0;
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    .station-parameters > div { background: var(--bg1); padding: 5px 8px; }
+    .station-parameters span { display: block; color: var(--text2); font-size: 11px; }
+    .station-parameters strong { color: var(--text0); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .station-parameters small { color: var(--text1); margin-inline-start: .35em; }
+    </style>
+<link rel="stylesheet" href="estudio/revision.css">
+<link rel="stylesheet" href="estudio/informe.css">
+<link rel="stylesheet" href="estudio/nativo-mapa.css">
+<link rel="stylesheet" href="estudio/nativo-video.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+</head>
+<body>
+<div id="shell">
+
+<header class="app-navigation">
+    <h1>Plataforma Vial</h1>
+    <nav id="navegacion" aria-label="Vistas de Plataforma Vial">
+        <button type="button" class="stab active" data-tab="layers" aria-controls="tab-layers" aria-pressed="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Capas</button>
+        <button type="button" class="stab" data-tab="filter" aria-controls="tab-filter" aria-pressed="false"><i class="fa-solid fa-filter" aria-hidden="true"></i>Filtros</button>
+        <button type="button" class="stab" data-tab="tools" aria-controls="tab-tools" aria-pressed="false"><i class="fa-solid fa-wrench" aria-hidden="true"></i>Herramientas</button>
+        <button type="button" class="stab" data-tab="pk" aria-controls="tab-pk" aria-pressed="false"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>Buscar PK</button>
+        <button type="button" class="stab" data-tab="video" aria-controls="tab-video" aria-pressed="false"><i class="fa-solid fa-road" aria-hidden="true"></i>Estudio de carretera</button>
+        <button type="button" class="stab" data-tab="plugins" aria-controls="tab-plugins" aria-pressed="false"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>Complementos</button>
+    </nav>
+</header>
+
+<div id="app">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIDEBAR IZQUIERDO
+═══════════════════════════════════════════════════════════ -->
+<div id="sidebar">
+
+    <!-- Buscador de direcciones -->
+    <div id="search-box">
+        <div class="search-wrap">
+            <input type="text" id="search-input" placeholder="Buscar dirección, localidad..." autocomplete="off">
+            <button id="search-btn" onclick="geocode()" aria-label="Buscar dirección"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        </div>
+        <div id="search-results"></div>
+    </div>
+
+    <!-- ─── TAB: CAPAS ─── -->
+    <div class="tab-pane active" id="tab-layers">
+        <div class="estudio-sec" style="border-bottom:1px solid var(--borde);">
+            <b>Datos GeoCoex</b>
+            <div id="coex-status" role="status" class="sec-hint">Comprobando importación…</div>
+            <button id="coex-refresh" class="f-btn secondary" onclick="refreshCoexData()">Actualizar GeoCoex</button>
+        </div>
+
+        <!-- (Señales Mapillary movido abajo: implementaciones secundarias) -->
+
+        <!-- Galería capas base -->
+        <div id="basemap-gallery">
+            <div class="gallery-title"><i class="fa-solid fa-globe" style="color:var(--accent);margin-right:4px;"></i>Mapa base</div>
+            <div class="basemap-grid">
+                <div class="bm-thumb active" data-base="osm" onclick="changeBase('osm', this)" title="OpenStreetMap">
+                    <span class="bm-placeholder" aria-hidden="true">OSM</span>
+                    <img hidden alt="OSM" onerror="this.onerror=null;this.hidden=true;">
+                    <div class="bm-label">OSM</div>
+                </div>
+                <div class="bm-thumb" data-base="pnoa" onclick="changeBase('pnoa', this)" title="PNOA Ortofoto">
+                    <span class="bm-placeholder" aria-hidden="true">PNOA</span>
+                    <img src="estudio/mapa/pnoa.jpg" alt="PNOA" onerror="this.onerror=null;this.hidden=true;">
+                    <div class="bm-label">Ortofoto</div>
+                </div>
+                <div class="bm-thumb" data-base="ign" onclick="changeBase('ign', this)" title="IGN Base">
+                    <span class="bm-placeholder" aria-hidden="true">IGN</span>
+                    <div class="bm-label">IGN Base</div>
+                </div>
+                <div class="bm-thumb" data-base="topo" onclick="changeBase('topo', this)" title="Topográfico MTN">
+                    <span class="bm-placeholder" aria-hidden="true">MTN</span>
+                    <div class="bm-label">Topográfico</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Árbol de capas -->
+        <div id="layer-tree">
+
+            <div style="display:flex;gap:6px;padding:6px 8px;">
+                <button type="button" onclick="expandAllGroups()" style="flex:1;font-size:11px;cursor:pointer;padding:4px 6px;border:1px solid var(--bg4);border-radius:5px;background:var(--bg3);color:var(--text1);">
+                    <i class="fa-solid fa-angles-down"></i> Ampliar todo
+                </button>
+                <button type="button" onclick="collapseAllGroups()" style="flex:1;font-size:11px;cursor:pointer;padding:4px 6px;border:1px solid var(--bg4);border-radius:5px;background:var(--bg3);color:var(--text1);">
+                    <i class="fa-solid fa-angles-up"></i> Colapsar todo
+                </button>
+            </div>
+
+            <!-- ═══ PRIORITARIAS ═══ -->
+
+            <!-- Carreteras -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-road gi"></i> Carreteras
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-trazado">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-trazado" onchange="toggleLayer('trazado',this.checked)" checked>
+                            <div class="litem-dot" style="background:#e74c3c;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-trazado">Red oficial de carreteras <small style="color:var(--text2)">(IGN WMS)</small></label>
+                            <span class="lcount" id="cnt-trazado"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('trazado',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-catastro">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-catastro" onchange="toggleLayer('catastro',this.checked)">
+                            <div class="litem-dot" style="background:#f5a623;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-catastro">Catastro <small style="color:var(--text2)">(zoom 14+)</small></label>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="70" oninput="setOpacity('catastro',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">70%</span>
+                        </div>
+                    </div>
+                    <div class="litem">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-trafico" onchange="toggleLayer('trafico',this.checked)">
+                            <div class="litem-dot" style="background:#ff6b35;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-trafico">Tráfico DGT <small style="color:var(--text2)">(WMS)</small></label>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="80" oninput="setOpacity('trafico',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">80%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventario -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-signs-post gi"></i> Inventario Vial
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-hitos">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-hitos" onchange="toggleLayer('hitos',this.checked)">
+                            <div class="litem-dot" style="background:#1abc9c;"></div>
+                            <label for="chk-hitos">Hitos kilométricos <small style="color:var(--text2)">(IGN)</small></label>
+                            <span class="lcount" id="cnt-hitos"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('hitos',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-senales">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-senales" onchange="toggleLayer('senales',this.checked)">
+                            <div class="litem-dot" style="background:#3498db;"></div>
+                            <label for="chk-senales">Señalización vertical <small style="color:var(--text2)">(real, por PK)</small></label>
+                            <span class="lcount" id="cnt-senales"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('senales',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-inventario">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-inventario" onchange="toggleLayer('inventario',this.checked)">
+                            <div class="litem-dot" style="background:#16a085;"></div>
+                            <label for="chk-inventario">Inventario vial <small style="color:var(--text2)">(real, por PK)</small></label>
+                            <span class="lcount" id="cnt-inventario"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('inventario',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-guardavias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-guardavias" onchange="toggleLayer('guardavias',this.checked)">
+                            <div class="litem-dot" style="background:#9b59b6;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-guardavias">Guardavías · muestra</label>
+                            <span class="lcount" id="cnt-guardavias"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('guardavias',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seguridad Vial -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-triangle-exclamation gi"></i> Seguridad Vial
+                    <span class="badge" id="badge-accidentes">0</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-accidentes">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-accidentes" onchange="toggleLayer('accidentes',this.checked)">
+                            <div class="litem-dot" style="background:#e74c3c;"></div>
+                            <label for="chk-accidentes">Accidentes</label>
+                            <span class="lcount" id="cnt-accidentes"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('accidentes',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explotación -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-folder-open gi"></i> Explotación
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-expedientes">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-expedientes" onchange="toggleLayer('expedientes',this.checked)">
+                            <div class="litem-dot" style="background:#f39c12;"></div>
+                            <label for="chk-expedientes">Expedientes</label>
+                            <span class="lcount" id="cnt-expedientes"></span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-denuncias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-denuncias" onchange="toggleLayer('denuncias',this.checked)">
+                            <div class="litem-dot" style="background:#e67e22;"></div>
+                            <label for="chk-denuncias">Denuncias</label>
+                            <span class="lcount" id="cnt-denuncias"></span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-incidencias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-incidencias" onchange="toggleLayer('incidencias',this.checked)">
+                            <div class="litem-dot" style="background:#9b59b6;"></div>
+                            <label for="chk-incidencias">Incidencias</label>
+                            <span class="lcount" id="cnt-incidencias"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ IMPLEMENTACIONES SECUNDARIAS ═══ -->
+            <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:10px 10px 4px;border-top:1px solid var(--bg4);margin-top:8px;">
+                Otras fuentes
+            </div>
+
+            <!-- Señales Mapillary -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-camera gi"></i> Señales Mapillary
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem">
+                        <div class="litem-top">
+                            <input type="checkbox" id="mly-on" onchange="toggleMapillaryLayer(this.checked)">
+                            <div class="litem-dot" style="background:#00a3a3;"></div>
+                            <label for="mly-on">Mostrar señales de Mapillary</label>
+                        </div>
+                        <label class="f-label" style="margin-top:4px;font-size:11px;display:block;">Vistas por última vez desde:
+                            <input type="number" id="mly-year" value="" placeholder="Todas" min="2014" max="2026" style="width:70px;" onchange="refreshMapillaryFilter()">
+                        </label>
+                        <div id="mly-status" style="font-size:10px;color:var(--text2);margin-top:4px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tráfico Waze -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-traffic-light gi"></i> Tráfico Waze
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-waze">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-waze" onchange="toggleWazeLayer(this.checked)">
+                            <div class="litem-dot" style="background:#33ccff;border-radius:50%;height:10px;width:10px;"></div>
+                            <label for="chk-waze">Incidencias Waze <small style="color:var(--text2)">(alertas, accidentes, irregularidades)</small></label>
+                        </div>
+                        <div style="display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap;font-size:11px;">
+                            <span style="color:var(--text2)"><i class="fa-solid fa-flag"></i> España ·</span>
+                            <input type="date" id="waze-desde" title="Desde" style="font-size:11px;">
+                            <input type="date" id="waze-hasta" title="Hasta" style="font-size:11px;">
+                            <button type="button" onclick="reloadWaze()" style="font-size:11px;cursor:pointer;">Aplicar</button>
+                        </div>
+                        <div id="waze-status" style="font-size:10px;color:var(--text2);margin-top:4px;"></div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('waze',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /layer-tree -->
+    </div>
+
+    <!-- ─── TAB: FILTROS ─── -->
+    <div class="tab-pane" id="tab-filter">
+        <div id="filter-pane">
+
+            <!-- Filtro accidentes -->
+            <div class="filter-block">
+                <div class="filter-block-hdr">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Accidentes
+                </div>
+                <div class="filter-block-body">
+                    <label class="f-label">Rango de fechas</label>
+                    <div class="f-row">
+                        <input type="date" class="f-input" id="f-acc-desde" value="2024-01-01">
+                        <input type="date" class="f-input" id="f-acc-hasta" value="2024-12-31">
+                    </div>
+                    <label class="f-label" style="margin-top:8px;">Gravedad</label>
+                    <div class="f-check-group">
+                        <span class="f-chip active" data-sev="muertos" onclick="toggleChip(this)">☠ Con muertos</span>
+                        <span class="f-chip active" data-sev="heridos_graves" onclick="toggleChip(this)">🔴 H. graves</span>
+                        <span class="f-chip active" data-sev="heridos_leves" onclick="toggleChip(this)">🟡 H. leves</span>
+                        <span class="f-chip active" data-sev="sinvictimas" onclick="toggleChip(this)">🟢 Sin víctimas</span>
+                    </div>
+                    <label class="f-label">Carretera</label>
+                    <select class="f-input" id="f-acc-carretera">
+                        <option value="">Cargando carreteras...</option>
+                    </select>
+                    <label class="f-label">Rango PK</label>
+                    <div class="f-row">
+                        <input type="number" class="f-input" id="f-acc-pk-ini" placeholder="PK inicio" min="0">
+                        <input type="number" class="f-input" id="f-acc-pk-fin" placeholder="PK fin" min="0">
+                    </div>
+                    <button class="f-btn" onclick="applyFilters()"><i class="fa-solid fa-filter"></i> Aplicar filtros</button>
+                    <button class="f-btn secondary" onclick="clearFilters()"><i class="fa-solid fa-times"></i> Limpiar</button>
+                </div>
+            </div>
+
+            <!-- Filtro inventario -->
+            <div class="filter-block">
+                <div class="filter-block-hdr">
+                    <i class="fa-solid fa-signs-post"></i> Inventario
+                </div>
+                <div class="filter-block-body">
+                    <label class="f-label">Estado</label>
+                    <div class="f-check-group">
+                        <span class="f-chip active" data-est="Bueno" onclick="toggleChip(this)">✅ Bueno</span>
+                        <span class="f-chip active" data-est="Regular" onclick="toggleChip(this)">⚠️ Regular</span>
+                        <span class="f-chip active" data-est="Malo" onclick="toggleChip(this)">❌ Malo</span>
+                    </div>
+                    <label class="f-label">Tipo señal</label>
+                    <input type="text" class="f-input" id="f-inv-tipo" placeholder="Ej: R-301, P-1a...">
+                    <button class="f-btn" onclick="applyFilters()"><i class="fa-solid fa-filter"></i> Aplicar</button>
+                    <button class="f-btn secondary" onclick="clearFilters()"><i class="fa-solid fa-times"></i> Limpiar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ─── TAB: HERRAMIENTAS ─── -->
+    <div class="tab-pane" id="tab-tools">
+        <div id="tools-pane">
+            <div class="tool-section">
+                <div class="tool-section-title">Identificación</div>
+                <button class="tool-btn active" id="btn-identify" onclick="activateTool('identify')">
+                    <i class="fa-solid fa-circle-info"></i> Identificar elemento <kbd>I</kbd>
+                </button>
+                <button class="tool-btn" id="btn-select-box" onclick="activateTool('selectBox')">
+                    <i class="fa-solid fa-vector-square"></i> Selección rectangular <kbd>S</kbd>
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Medición</div>
+                <button class="tool-btn" id="btn-dist" onclick="activateTool('measureDist')">
+                    <i class="fa-solid fa-ruler-horizontal"></i> Medir distancia <kbd>D</kbd>
+                </button>
+                <button class="tool-btn" id="btn-area" onclick="activateTool('measureArea')">
+                    <i class="fa-solid fa-draw-polygon"></i> Medir superficie <kbd>A</kbd>
+                </button>
+                <button class="tool-btn" id="btn-clear-m" onclick="clearMeasure()">
+                    <i class="fa-solid fa-eraser"></i> Borrar mediciones
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Navegación</div>
+                <button class="tool-btn" onclick="geolocate()">
+                    <i class="fa-solid fa-location-crosshairs"></i> Mi ubicación <kbd>G</kbd>
+                </button>
+                <button class="tool-btn" onclick="zoomToSpain()">
+                    <i class="fa-solid fa-maximize"></i> Vista España
+                </button>
+                <button class="tool-btn" onclick="zoomToExtent()">
+                    <i class="fa-solid fa-expand"></i> Ajustar a capas activas
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Exportar</div>
+                <button class="tool-btn" onclick="exportPNG()">
+                    <i class="fa-solid fa-image"></i> Exportar PNG
+                </button>
+                <button class="tool-btn" onclick="exportGeoJSON()">
+                    <i class="fa-solid fa-file-code"></i> Exportar GeoJSON
+                </button>
+                <button class="tool-btn" onclick="exportCSV()">
+                    <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                </button>
+                <button class="tool-btn" onclick="copyLink()">
+                    <i class="fa-solid fa-link"></i> Copiar enlace vista
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TAB: PK ─── -->
+    <div class="tab-pane" id="tab-pk">
+        <div id="pk-pane">
+            <form class="pk-form" onsubmit="buscarPkDesdeMapa(event)" novalidate>
+                <label class="f-label" for="pk-carretera">Carretera</label>
+                <select class="f-input" id="pk-carretera">
+                    <option value="">Cargando carreteras...</option>
+                </select>
+                <label class="f-label" for="pk-valor">Punto kilométrico</label>
+                <input type="text" class="f-input" id="pk-valor" placeholder="Ej. 120+600" autocomplete="off" aria-describedby="pk-lookup-hint pk-lookup-feedback">
+                <small id="pk-lookup-hint" class="sec-hint">Con «+», indica los metros recorridos desde el hito.</small>
+                <button type="submit" id="pk-lookup-button" class="f-btn">
+                    <i class="fa-solid fa-crosshairs"></i> Ir al PK
+                </button>
+                <div id="pk-lookup-feedback" class="sec-hint" role="status" aria-live="polite"></div>
+            </form>
+
+            <hr style="border-color:var(--border);margin:14px 0;">
+
+            <div class="pk-form">
+                <div class="tool-section-title">Coordenadas GPS → PK</div>
+                <label class="f-label" style="margin-top:8px;">Click en el mapa o introduce manualmente</label>
+                <label class="f-label">Longitud</label>
+                <input type="number" class="f-input" id="gps-lon" placeholder="-2.4500" step="0.00001">
+                <label class="f-label">Latitud</label>
+                <input type="number" class="f-input" id="gps-lat" placeholder="42.3500" step="0.00001">
+                <button class="f-btn secondary" onclick="coordsToPK()">
+                    <i class="fa-solid fa-map-pin"></i> Calcular PK
+                </button>
+                <div id="pk-result" style="margin-top:8px;padding:8px;background:var(--bg3);border-radius:5px;font-size:12px;color:var(--accent);display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TAB: VÍDEO GEORREFERENCIADO ─── -->
+    <div class="tab-pane" id="tab-video">
+        <div id="video-pane" style="padding:8px;">
+
+            <!-- 1 · CARGAR ─────────────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-road-body" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-folder-open gi"></i> Carretera a estudiar
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="lgroup-body collapsed" id="study-road-body">
+                    <div class="estudio-sec">
+                        <div style="display:flex;gap:6px;">
+                            <select id="media-video-select" aria-label="Vídeo de estudio" style="flex:1 1 0;width:0;min-width:0;background:var(--bg0);color:var(--text1);
+                                    border:1px solid var(--border);border-radius:5px;padding:6px;font-size:11px;">
+                            </select>
+                            <button class="f-btn" style="white-space:nowrap;flex:0 0 auto;width:auto;padding:7px 10px;" title="Recargar lista"
+                                    onclick="loadMediaVideos()"><i class="fa-solid fa-rotate"></i></button>
+                        </div>
+                        <div id="study-readiness" role="status" style="margin-top:6px;font-size:11px;line-height:1.5;color:var(--text2);"></div>
+                        <button class="f-btn" style="margin-top:6px;"
+                                onclick="loadSelectedStudyVideo()">
+                            <i class="fa-solid fa-route"></i> Cargar
+                        </button>
+                        <button id="study-show-video" class="f-btn secondary" hidden onclick="toggleStudyVideo()" aria-expanded="false">Mostrar vídeo</button>
+                        <button id="study-alauda-open" class="f-btn secondary" hidden>Resultados del recorrido</button>
+                        <details id="study-murcia-results" hidden>
+                            <summary>Salidas de Murcia · todos los vídeos</summary>
+                            <iframe title="Consulta de las salidas de Murcia" style="width:100%;height:65vh;border:0"></iframe>
+                            <a href="/salidas-murcia/Salidas.html" target="_blank" rel="noopener">Abrir consulta a tamaño completo</a>
+                        </details>
+                        <dialog id="study-alauda-panel" style="width:min(1000px,93vw);height:min(820px,90vh);padding:10px;border:1px solid var(--border)">
+                            <form method="dialog" style="text-align:right"><button class="f-btn secondary" style="width:auto">Cerrar</button></form>
+                            <iframe id="study-alauda-frame" title="Resultados viales de Alauda" style="width:100%;height:calc(100% - 38px);border:0"></iframe>
+                        </dialog>
+                        <div class="sec-sep"></div>
+
+                        <button id="study-import-media" class="f-btn secondary" onclick="document.getElementById('video-file').click()">
+                            <i class="fa-solid fa-upload"></i> Importar archivo
+                        </button>
+                        <input type="file" id="video-file" accept="video/*,image/*" multiple style="display:none"
+                               onchange="onMediaSelected(this.files)">
+
+                        <div id="video-status" style="margin-top:10px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+
+                        <div id="video-demo-box" hidden style="margin-top:8px;display:none;">
+                            <p class="sec-hint" style="color:var(--warning);margin-bottom:6px;">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Sin GPS propio verificable: este vídeo no es apto para el estudio georreferenciado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lgroup" id="vision-panel">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-vision-body" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-camera gi"></i> Visión Artificial
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="lgroup-body collapsed" id="study-vision-body">
+                    <div class="estudio-sec">
+                        <div class="vision-heading">
+                            <strong id="vision-count-origin">Categorías</strong>
+                        </div>
+                        <div id="vision-layers" role="group" aria-labelledby="vision-count-origin">
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-firmes" onchange="setVisionCategoryVisibility('firmes', this.checked, {allTypes:true})"> Firmes <span id="vision-count-firmes">—</span></label><button type="button" id="vision-export-firmes" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('firmes')" title="Exportar Firmes" aria-label="Exportar Firmes" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-senales" onchange="setVisionCategoryVisibility('senales', this.checked, {allTypes:true})"> Señalización <span id="vision-count-senales">—</span></label><button type="button" id="vision-export-senales" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('senales')" title="Exportar Señalización" aria-label="Exportar Señalización" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-marcas_viales" onchange="setVisionCategoryVisibility('marcas_viales', this.checked, {allTypes:true})"> Marcas Viales <span id="vision-count-marcas_viales">—</span></label><button type="button" id="vision-export-marcas_viales" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('marcas_viales')" title="Exportar Marcas Viales" aria-label="Exportar Marcas Viales" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-contencion_balizamiento" onchange="setVisionCategoryVisibility('contencion_balizamiento', this.checked, {allTypes:true})"> Contención y balizamiento <span id="vision-count-contencion_balizamiento">—</span></label><button type="button" id="vision-export-contencion_balizamiento" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('contencion_balizamiento')" title="Exportar Contención y balizamiento" aria-label="Exportar Contención y balizamiento" disabled><i class="fa-solid fa-download"></i></button></div>
+                        </div>
+                        <button type="button" class="f-btn secondary" id="study-open-inventory" hidden
+                                aria-haspopup="dialog" aria-controls="study-vision-details" onclick="abrirPrimerElementoInventario()">Elementos contrastados</button>
+                        <button type="button" class="f-btn secondary" id="study-open-review-points" hidden
+                                aria-haspopup="dialog" aria-controls="study-vision-details">Fotogramas revisados</button>
+                        <div id="study-download-ready"></div>
+                        <div id="vision-catalog-error" role="alert" class="sec-hint"></div>
+                        <div id="vision-error" role="alert" class="sec-hint"></div>
+                        <dialog id="study-export-picker" aria-labelledby="study-export-title">
+                            <form onsubmit="confirmStudyExport(event)">
+                                <h2 id="study-export-title">Descargar capa</h2>
+                                <label for="study-gis-format">Formato de descarga</label>
+                                <select id="study-gis-format" class="f-input">
+                                    <option value="geojson">GeoJSON</option><option value="kml">KML</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="shp">Shapefile (.zip)</option>
+                                </select>
+                                <div class="vision-action-row">
+                                    <button type="button" class="f-btn secondary" onclick="this.closest('dialog').close()">Cancelar</button>
+                                    <button type="submit" class="f-btn">Descargar</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </div>
+                </div>
+                <div hidden inert>
+                        <div id="automatic-carriageway" hidden>
+                            <details id="automatic-road-plan" ontoggle="if(this.open) refreshCarriagewayView()">
+                                <summary>Esquema de carriles y arcenes</summary>
+                                <div id="automatic-n110-road-schema" hidden>
+                                    <div class="automatic-road-schema" role="img" aria-label="Dos carriles entre el margen izquierdo y el margen derecho">
+                                        <span>Margen izquierdo</span>
+                                        <span class="road-schema-lane">Carril izquierdo</span>
+                                        <span class="road-schema-lane">Carril derecho</span>
+                                        <span>Margen derecho</span>
+                                    </div>
+                                    <small>Esquema sin escala</small>
+                                </div>
+                                <svg id="automatic-road-diagram" role="img" aria-label="Calzada observada"></svg>
+                                <small id="automatic-road-plan-coverage" hidden></small>
+                            </details>
+                        </div>
+                        <details id="study-analysis">
+                            <summary>Análisis</summary>
+                            <div id="study-route-body">
+                                <div class="vision-action-row">
+                                    <button type="button" class="f-btn secondary" onclick="fitTrack()" title="Encuadrar el trayecto GPS del vídeo cargado">
+                                        <i class="fa-solid fa-expand"></i> Ver trayecto
+                                    </button>
+                                    <button type="button" id="study-analysis-start" class="f-btn secondary"
+                                            title="Preparar reproducción, transcripción, detecciones e informe."
+                                            onclick="analyzeFullVideo()">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analizar
+                                    </button>
+                                    <button type="button" id="study-analysis-cancel" class="f-btn secondary" onclick="cancelFullVideoAnalysis()" disabled hidden>Cancelar análisis</button>
+                                </div>
+                                <div id="study-analysis-progress" role="status" class="sec-hint" style="white-space:pre-line;"></div>
+                                <div id="video-track-info" style="display:none;">
+                                    <label class="study-plan-toggle"><input type="checkbox" id="study-cenital" onchange="toggleCenital(this.checked, {encuadrar:true, abrir:true})"> Vista cenital</label>
+                                    <div id="cenital-status" role="status" class="sec-hint"></div>
+                                </div>
+                                <p id="photo-status" class="sec-hint" style="display:none;"></p>
+                                <div id="photo-controls" style="display:none;">
+                                    <div class="rc-row"><span>Fotos con GPS</span><span id="ph-count">—</span></div>
+                                    <div class="rc-row"><span>Recorrido</span><span id="ph-length">—</span></div>
+                                    <div class="vision-action-row">
+                                        <button type="button" class="f-btn secondary" onclick="playPhotoTour()"><i class="fa-solid fa-play"></i> Reproducir</button>
+                                        <button type="button" class="f-btn secondary" onclick="fitPhotos()"><i class="fa-solid fa-expand"></i> Encuadrar</button>
+                                        <button type="button" class="f-btn secondary" onclick="clearPhotos()"><i class="fa-solid fa-trash"></i> Quitar fotos</button>
+                                    </div>
+                                </div>
+                                <p id="trayecto-empty" class="sec-hint">Carga un vídeo o fotos con GPS para ver el trayecto.</p>
+                            </div>
+                        </details>
+                        <dialog id="study-vision-details" aria-labelledby="study-vision-details-title">
+                            <header class="study-vision-details-heading">
+                                <h2 id="study-vision-details-title">Datos y revisión</h2>
+                                <form method="dialog"><button type="submit" class="f-btn secondary">Cerrar</button></form>
+                            </header>
+                            <div id="vision-status" role="status" class="sec-hint"></div>
+                            <label class="vision-option" id="video-inventory-option" hidden title="Mostrar sobre el vídeo el inventario de las capas activas"><input id="video-inventory" type="checkbox" onchange="toggleVideoInventory(this.checked)"> Cajas y máscaras</label>
+                            <div id="automatic-carriageway-details" hidden>
+                                <label class="vision-option" id="automatic-visible-regions-option" hidden><input id="automatic-visible-regions" type="checkbox" onchange="refreshCarriagewayView()"> Superponer carriles y arcenes</label>
+                                <label class="vision-option" title="Incluir detecciones de otra calzada o sin calzada asignada"><input id="automatic-other-evidence" type="checkbox" onchange="toggleOtherCarriageways(this.checked)"> Otras calzadas y sin asignar</label>
+                                <details>
+                                    <summary>Resultados por calzada</summary>
+                                    <div id="automatic-scope-summary" class="sec-hint"></div>
+                                    <div id="automatic-surface-summary" class="sec-hint"></div>
+                                    <button id="download-carriageway-inventory" type="button" class="f-btn secondary" onclick="downloadCarriagewayInventory()">Descargar análisis de mi calzada</button>
+                                </details>
+                            </div>
+                        <details id="inventario-contrastado" hidden ontoggle="actualizarCapaInventario()">
+                            <summary id="inventario-contrastado-titulo">Elementos contrastados · referencia óptica</summary>
+                            <label class="f-label" for="inventario-activo">Elemento físico</label>
+                            <select id="inventario-activo" class="f-input" onchange="elegirActivoInventario()"></select>
+                            <div id="inventario-mismo-gps" hidden>
+                                <label class="f-label" for="inventario-coincidentes">Elementos en este punto del mapa</label>
+                                <select id="inventario-coincidentes" class="f-input" onchange="abrirActivoInventario(this.value)"></select>
+                            </div>
+                            <p id="inventario-ficha" class="sec-hint"></p>
+                            <label class="f-label" for="inventario-muestra">Fotograma de contraste</label>
+                            <select id="inventario-muestra" class="f-input" onchange="mostrarMuestraInventario()"></select>
+                            <p id="inventario-posicion" class="sec-hint"></p>
+                            <button id="inventario-ir" type="button" class="f-btn secondary" onclick="irAMuestraInventario()">Ver en vídeo</button>
+                            <a id="inventario-foto" hidden target="_blank" rel="noopener">Abrir fotografía de contraste</a>
+                        </details>
+                        <details id="study-mark-register" ontoggle="if(this.open) renderStudyMarkRegister()">
+                            <summary>Inventario de marcas viales</summary>
+                            <p id="study-mark-counts" class="sec-hint" role="status"></p>
+                            <label class="f-label" for="study-mark-origin">Origen de las marcas</label>
+                            <select class="f-input" id="study-mark-origin" onchange="renderStudyMarkRegister()">
+                                <option value="contraste">Referencia óptica sobre fotogramas</option>
+                                <option value="modelo">Propuestas del modelo</option>
+                            </select>
+                            <p id="study-mark-crossing" class="sec-hint"></p>
+                            <label class="f-label" for="study-mark-class">Tipo de marca</label>
+                            <select class="f-input" id="study-mark-class" onchange="renderStudyMarkRegister()"></select>
+                            <label class="f-label" for="study-mark-observation">Observación del vídeo</label>
+                            <select class="f-input" id="study-mark-observation" onchange="renderStudyMarkDetail()"></select>
+                            <p id="study-mark-detail" class="sec-hint"></p>
+                            <button type="button" class="f-btn secondary" id="study-mark-seek" onclick="seekStudyMark()">Ver fotograma</button>
+                            <a id="study-mark-photo" hidden target="_blank" rel="noopener">Abrir fotografía de la marca</a>
+                            <button type="button" class="f-btn secondary" id="study-mark-excel" onclick="downloadStudyMarkRegister()">Descargar inventario de marcas en Excel</button>
+                        </details>
+                        <div id="vision-tracking-status" role="status" class="sec-hint" hidden></div>
+                        <div id="vision-video-mask-status" role="status" class="sec-hint" hidden></div>
+                        <div id="automatic-video-status" class="sec-hint" role="status" hidden></div>
+                        <div id="automatic-frame-info" class="sec-hint" hidden></div>
+                        <div id="automatic-passages" hidden>
+                            <label class="f-label" for="automatic-passage-select">Captafaros por paso</label>
+                            <select class="f-input" id="automatic-passage-select"></select>
+                        </div>
+                        <details id="study-compare-points" hidden>
+                            <summary>Comparar dos instantes</summary>
+                            <div class="vision-action-row">
+                                <button type="button" class="f-btn secondary" id="study-set-a">Fijar A aquí</button>
+                                <button type="button" class="f-btn secondary" id="study-go-a" disabled>Ver A</button>
+                            </div>
+                            <div class="vision-action-row">
+                                <button type="button" class="f-btn secondary" id="study-set-b">Fijar B aquí</button>
+                                <button type="button" class="f-btn secondary" id="study-go-b" disabled>Ver B</button>
+                            </div>
+                            <p class="sec-hint" role="status" id="study-compare-status"></p>
+                        </details>
+                        <details id="study-review" class="study-review" hidden>
+                            <summary>Revisión en vídeo · referencia óptica</summary>
+                            <label class="f-label" for="study-review-point">Punto de revisión</label>
+                            <select id="study-review-point" class="f-input"></select>
+                            <p id="study-review-note" class="sec-hint"></p>
+                            <button id="study-review-show" type="button" class="f-btn secondary">Ver fotograma</button>
+                            <label class="vision-option" id="study-review-marks-row" hidden><input type="checkbox" id="study-review-marks"> Anotaciones de referencia óptica</label>
+                            <details id="study-review-photo"><summary>Imagen de contraste</summary>
+                                <img id="study-review-img" alt=""><span id="study-review-feedback" role="status"></span>
+                                <a id="study-review-full" target="_blank" rel="noopener" hidden>Ampliar imagen</a>
+                            </details>
+                        </details>
+                        <details id="vision-advanced"><summary>Opciones avanzadas</summary>
+                        <label class="f-label" for="vision-domain">Categoría del inventario GIS</label>
+                        <select class="f-input" id="vision-domain" onchange="selectVisionDomain()"><option value="">Todos</option></select>
+                        <label class="f-label" for="vision-class">Tipo observado</label>
+                        <select class="f-input" id="vision-class" onchange="applyVisionFilters()"><option value="">Todas</option></select>
+                        <div id="vision-models" class="sec-hint"></div>
+                        <label class="f-label" for="vision-dataset">Origen de los resultados</label>
+                        <select class="f-input" id="vision-dataset" onchange="loadVisionResults()"><option value="">Vídeo abierto · resultados de este recorrido</option></select>
+                        <div class="vision-action-row">
+                            <button class="f-btn secondary" onclick="loadVisionResults()">Consultar resultados</button>
+                            <button class="f-btn secondary" onclick="fitVisionLayers()" title="Encuadrar los resultados con posición">Encuadrar</button>
+                            <button id="vision-report" class="f-btn secondary" disabled onclick="generateVisionReport()">Informe</button>
+                        </div>
+                        <p class="sec-hint">Los resultados de otro recorrido no están vinculados al vídeo abierto.</p>
+                        <details id="vision-sign-controls"><summary>Señalización automática</summary>
+                        <p id="signs-provenance" role="status" class="sec-hint">Sin resultados cargados.</p>
+                        <button class="f-btn secondary" onclick="openSignsInventory()">Ver señales</button>
+                        <button class="f-btn secondary" onclick="launchPlugin('deteccion', this)">Analizar señales en fotografías 360</button>
+                        <p class="sec-hint">Detección automática por color y forma; posición del vehículo, no de la señal; requiere comprobación en campo.</p>
+                        <button class="f-btn" onclick="detectSignsVideo()">
+                            <i class="fa-solid fa-eye"></i> Detectar señales
+                        </button>
+                        <label class="vision-option"
+                               title="Mientras esté marcado, «Detectar señales» vuelve a analizar el vídeo entero en lugar de usar los resultados guardados. Tarda varios minutos.">
+                            <input type="checkbox" id="ia-siempre" onchange="guardarSiempreRedetectar(this.checked)">
+                            Volver a analizar el vídeo completo
+                        </label>
+                        <div id="ia-status" style="margin-top:10px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+                        <div id="ia-results" style="margin-top:8px;display:none;">
+                            <div class="rc-row"><span>Señales detectadas</span><span id="ia-total">—</span></div>
+                            <label class="f-label" style="margin-top:8px;">Confianza mínima · mapa y recuadros:
+                                <span id="ia-umbral-val">0.65</span></label>
+                            <input type="range" id="ia-umbral" min="0.5" max="0.95" step="0.01" value="0.65"
+                                   style="width:100%;" oninput="applySignThreshold()">
+                            <button class="f-btn secondary" style="margin-top:6px;width:100%;" onclick="fitSignLayer()">
+                                <i class="fa-solid fa-expand"></i> Encuadrar señales
+                            </button>
+                            <button class="f-btn secondary" style="margin-top:4px;width:100%;" onclick="clearSignLayer()">
+                                <i class="fa-solid fa-trash"></i> Quitar capa
+                            </button>
+                        </div>
+                    <button class="f-btn secondary" onclick="rehacerDeteccionSenales()">Volver a detectar señales</button></details>
+                        <div id="vision-observations" style="max-height:260px;overflow:auto;"></div>
+                        </details>
+                        </dialog>
+                </div>
+            </div>
+
+            <!-- 4 · RECONSTRUCCIÓN 3D ──────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-3d-body" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-cubes gi"></i> Reconstrucción 3D
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="lgroup-body collapsed" id="study-3d-body">
+                    <div class="estudio-sec">
+                        <button type="button" id="study-compare-views" class="f-btn" onclick="abrirComparacionVistas()">Comparar vistas</button>
+                        <button type="button" id="study-order-views" class="f-btn secondary" onclick="ordenarVentanasEstudio()" title="Volver a colocar las ventanas abiertas en la cuadrícula">Ordenar ventanas</button>
+                        <details><summary>Nube de puntos</summary>
+                        <button id="btn-open-nube" class="f-btn" onclick="openNubeExistente()" disabled>Abrir nube de puntos</button>
+                        <p id="study-cloud-clock" class="sec-hint"></p>
+                        <button id="btn-station-map" class="f-btn secondary" onclick="openStudyStationMap()" disabled>Parámetros en el mapa</button>
+                        <button id="study-measure-frame" class="f-btn secondary" onclick="abrirMedicionFotograma()"><i class="fa-solid fa-ruler"></i> Medir sobre fotograma</button>
+                        <div id="study-station-map" class="sec-hint" role="region" aria-label="Consulta de estaciones"></div>
+                        <details id="study-visibility-panel" hidden>
+                            <summary>Visibilidad de parada, cruce y adelantamiento</summary>
+                            <div id="study-visibility" class="sec-hint"></div>
+                        </details>
+                        <button class="f-btn secondary" onclick="loadNubeOptions()" title="Consultar los resultados del vídeo cargado">Actualizar</button>
+                        <p id="nube-status" class="sec-hint" role="status">Carga un vídeo para consultar su reconstrucción.</p>
+                        <button class="f-btn" onclick="generateGemelo()">
+                            <i class="fa-solid fa-cubes"></i> Generar gemelo digital
+                        </button>
+                        </details>
+                        <details><summary>PNOA</summary>
+                        <button id="btn-pnoa-reference" class="f-btn secondary" onclick="openPnoaReference()">Abrir terreno PNOA</button>
+                        </details>
+                        <details><summary>Simulación 3D</summary>
+                        <button id="btn-study-unreal" class="f-btn secondary" onclick="openStudyUnreal()">Abrir simulación del recorrido</button>
+                        <p id="study-unreal-status" class="sec-hint" role="status"></p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 5 · LOCUCIÓN ─────────────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-locucion-body" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-user-tie gi"></i> Locución
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="lgroup-body collapsed" id="study-locucion-body">
+                    <div class="estudio-sec" id="transcript-box">
+                        <p class="sec-hint">Consulta la locución o graba tus comentarios mientras ves el vídeo. El informe se puede preparar sin locución.</p>
+                        <button class="f-btn secondary" id="study-locucion" onclick="abrirLocucion()" title="Locución de un técnico grabada después, sobre el vídeo (no es audio de la cámara).">
+                            <i class="fa-solid fa-user-tie"></i> Ver o grabar locución
+                        </button>
+                        <div class="sec-sep"></div>
+                        <p class="f-label">Audio y transcripción</p>
+                        <div hidden id="study-grabadora">
+                            <label class="f-label" for="grabadora-pasaje">Grabadora de campo</label>
+                            <p id="grabadora-origen" class="sec-hint"></p>
+                            <select class="f-input" id="grabadora-pasaje" onchange="cambiarPasajeCampo()"></select>
+                            <div class="vision-action-row">
+                                <button class="f-btn secondary" type="button" id="grabadora-ver" onclick="verPasajeCampo()">Ver en vídeo</button>
+                                <button class="f-btn secondary" type="button" onclick="escucharPasajeCampo()">Escuchar grabadora</button>
+                            </div>
+                            <audio controls hidden id="grabadora-player" preload="none" style="max-width:100%"></audio>
+                            <p class="sec-hint" id="grabadora-estado" role="status"></p>
+                        </div>
+                        <button class="f-btn secondary" onclick="cargarTranscripcionGuardada(VIDEO.currentName, true)">Transcripción</button>
+                        <button class="f-btn" onclick="transcribeNow()">
+                            <i class="fa-solid fa-microphone-lines"></i> Transcribir audio
+                        </button>
+                        <div class="sec-sep"></div>
+                        <label class="f-label" for="study-audio-source">Audio</label>
+                        <select id="study-audio-source" class="f-input"><option value="video">Del vídeo</option><option value="locucion">Locución</option></select>
+                        <button id="study-export-audio" class="f-btn secondary" onclick="exportStudyAudio()" disabled><i class="fa-solid fa-download"></i> Exportar MP3</button>
+                        <div id="study-audio-status" class="sec-hint" role="status"></div>
+                        <div id="transcript-status" style="margin-top:8px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 · INFORME ─────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-report-body" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-file-lines gi"></i> Informe
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="lgroup-body collapsed" id="study-report-body">
+                    <div class="estudio-sec">
+                        <select id="report-variant" class="f-input" aria-label="Contenido del informe">
+                            <option value="tecnico">Informe técnico completo</option>
+                            <option value="resumen">Resumen del recorrido</option>
+                            <option value="conservacion">Propuestas de conservación</option>
+                        </select>
+                        <button class="f-btn" onclick="generateReport({variant:document.getElementById('report-variant').value})">
+                            <i class="fa-solid fa-file-lines"></i> Generar informe
+                        </button>
+                        <details>
+                            <summary>Instrucciones de redacción</summary>
+                            <label class="f-label" for="report-instructions">Qué quieres destacar y para quién</label>
+                            <textarea id="report-instructions" class="f-input" rows="3" maxlength="4000"></textarea>
+                        </details>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-reset-estudio" type="button" class="f-btn secondary" onclick="reiniciarEstudio()">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reiniciar estudio
+            </button>
+        </div>
+    </div>
+
+    <!-- ─── TAB: COMPLEMENTOS ─── -->
+    <div class="tab-pane" id="tab-plugins">
+        <div id="desktop-destinos" class="estudio-sec" role="region" aria-label="Estudios y materiales" hidden></div>
+        <div style="padding:10px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span style="color:var(--text2);font-size:11px;flex:1;">Se abren en su propia ventana.</span>
+                <button id="plugins-refresh" class="f-btn secondary" style="width:auto;" onclick="loadPluginsTab()" title="Consultar disponibilidad y estado">Actualizar</button>
+            </div>
+            <div id="plugins-list" style="display:flex;flex-direction:column;gap:6px;">
+                <div class="tr-empty">Cargando complementos…</div>
+            </div>
+            <details class="service-status">
+                <summary>Estado de los servicios</summary>
+                <ul>
+                    <li class="luz" id="luzGis" title="Mapa y datos de la plataforma"><i class="punto" aria-hidden="true"></i>Mapa <b>…</b></li>
+                    <li class="luz" id="luzInformes" title="Informe técnico con las evidencias del recorrido"><i class="punto" aria-hidden="true"></i>Informes <b>…</b></li>
+                    <li class="luz" id="luzIa" title="Asistente de redacción opcional"><i class="punto" aria-hidden="true"></i>Asistente de redacción <b>…</b></li>
+                    <li class="luz" id="luzWhisper" title="Transcripción automática del audio"><i class="punto" aria-hidden="true"></i>Transcripción <b>…</b></li>
+                    <li class="luz" id="luzGemelo" title="Reconstrucción 3D del tramo"><i class="punto" aria-hidden="true"></i>Reconstrucción 3D <b>…</b></li>
+                </ul>
+            </details>
+        </div>
+    </div>
+
+</div><!-- /sidebar -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     CENTRO
+═══════════════════════════════════════════════════════════ -->
+<div id="center">
+
+    <!-- Toolbar -->
+    <div id="map-toolbar">
+        <button id="tb-sidebar" class="tb-btn" onclick="toggleSidebar()" title="Panel (Alt+P)" aria-label="Panel lateral" aria-expanded="true" aria-controls="sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="tb-sep"></div>
+        <span id="tb-title"><i class="fa-solid fa-map-location-dot"></i> GeoCoex GIS</span>
+        <div class="tb-sep"></div>
+
+        <!-- Herramientas rápidas -->
+        <button class="tb-btn active" id="tb-identify" onclick="activateTool('identify')" title="Identificar (I)" aria-label="Identificar">
+            <i class="fa-solid fa-circle-info"></i><span class="tb-text"> Identificar</span>
+        </button>
+        <button class="tb-btn" id="tb-dist" onclick="activateTool('measureDist')" title="Medir distancia (D)">
+            <i class="fa-solid fa-ruler-horizontal"></i>
+        </button>
+        <button class="tb-btn" id="tb-area" onclick="activateTool('measureArea')" title="Medir área (A)">
+            <i class="fa-solid fa-draw-polygon"></i>
+        </button>
+
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="openStreetView()" title="Abrir Street View en este punto" aria-label="Abrir Street View">
+            <i class="fa-solid fa-street-view"></i><span class="tb-text"> Street View</span>
+        </button>
+        <select id="study-basemap" class="tb-btn" aria-label="Mapa base" title="Mapa base" onchange="changeBase(this.value, document.querySelector('.bm-thumb[data-base='+this.value+']'))">
+            <option value="osm">OpenStreetMap</option>
+            <option value="pnoa">Ortofoto PNOA</option>
+            <option value="ign">IGN Base</option>
+            <option value="topo">Topográfico MTN</option>
+        </select>
+
+        <div id="tb-spacer"></div>
+
+        <button id="tb-results" class="tb-btn" onclick="toggleResults()" title="Panel resultados" aria-expanded="false" aria-controls="results-panel">
+            <i class="fa-solid fa-table-list"></i> Resultados
+            <span id="results-count" style="background:var(--accent2);color:#fff;border-radius:8px;padding:1px 5px;font-size:10px;margin-left:2px;display:none;">0</span>
+        </button>
+        <button class="tb-btn" onclick="geolocate()" title="Mi ubicación (G)">
+            <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+        <button class="tb-btn" id="tb-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)">
+            <i class="fa-solid fa-expand"></i>
+        </button>
+
+        <div class="tb-sep"></div>
+        <div id="coords-bar">Mueve el ratón sobre el mapa</div>
+    </div>
+
+    <!-- Mapa -->
+    <div id="map-wrap">
+        <div id="map" role="region" tabindex="0" aria-label="Mapa interactivo"></div>
+
+        <!-- Popup -->
+        <div id="popup" class="ol-popup" style="display:none;">
+            <div class="popup-hdr">
+                <span id="popup-title">Información</span>
+                <button type="button" onclick="closePopup()" aria-label="Cerrar información">&times;</button>
+            </div>
+            <div class="popup-body" id="popup-body"></div>
+            <div class="popup-actions" id="popup-actions"></div>
+        </div>
+
+        <!-- Chips de filtros activos -->
+        <div id="active-filters"></div>
+
+        <!-- Loading -->
+        <div id="loading-indicator">
+            <div class="mini-spin"></div>
+            <span id="loading-text">Cargando...</span>
+        </div>
+
+        <!-- Reproductor de vídeo flotante -->
+        <div id="video-player" class="sin-inventario-video" style="display:none;">
+            <div id="vp-bar">
+                <i class="fa-solid fa-video" style="color:var(--accent)"></i>
+                <span id="vp-title">Vídeo georreferenciado</span>
+            </div>
+            <video id="vp-video" controls preload="metadata"></video>
+            <form id="vp-seek-form" novalidate>
+                <label id="vp-seek-time-label" for="vp-seek-time">Tiempo (s)</label>
+                <input id="vp-seek-time" type="text" inputmode="decimal" placeholder="—" title="Tiempo actual. Escribe un segundo y pulsa Ir."
+                    autocomplete="off" aria-describedby="vp-seek-feedback">
+                <button id="vp-seek-button" type="submit">Ir</button>
+                <button id="vp-measure-frame" type="button" onclick="abrirMedicionFotograma()" title="Medir sobre una imagen con geometría del gemelo">Medir</button>
+                <span id="vp-seek-feedback" role="status" aria-live="polite"></span>
+            </form>
+            <div id="vp-speed-field"><span id="vp-speed-label">Velocidad (km/h)</span><span id="vp-speed-value" aria-labelledby="vp-speed-label">—</span></div>
+            <form id="vp-pk-form" novalidate>
+                <label for="vp-pk-input">PK</label>
+                <input id="vp-pk-input" type="text" placeholder="—" title="PK actual. Escribe un PK y pulsa Ir." autocomplete="off" aria-describedby="vp-pk-feedback vp-pk-reference">
+                <button id="vp-pk-button" type="submit">Ir</button>
+                <span id="vp-pk-feedback" role="status" aria-live="polite"></span>
+                <small id="vp-pk-reference"></small>
+            </form>
+            <div id="vp-subtitle"></div>
+        </div>
+
+        <!-- Visor de foto flotante -->
+        <div id="photo-viewer" style="display:none;">
+            <div id="pv-bar">
+                <i class="fa-solid fa-camera-retro" style="color:var(--accent)"></i>
+                <span id="pv-title">Foto</span>
+                <span id="pv-readout"></span>
+            </div>
+            <img id="pv-img" alt="foto">
+            <div id="pv-pano" style="display:none;width:100%;height:38vh;background:#000;"></div>
+            <div id="pv-nav">
+                <button onclick="stepPhoto(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="pv-pos">—</span>
+                <button onclick="stepPhoto(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Ventana de transcripción en vivo -->
+        <div id="transcript-window" style="display:none;">
+            <div id="tw-bar">
+                <i class="fa-solid fa-comment-dots" style="color:var(--accent)"></i>
+                <span id="tw-title">Transcripción</span>
+                <span id="tw-state"></span>
+            </div>
+            <div id="tw-body" style="display:flex;gap:0;flex:1;min-height:0;">
+                <div id="tw-list" style="flex:1.4;min-width:0;"></div>
+                <div id="tw-keywords" style="flex:1;min-width:120px;border-left:1px solid var(--bg3);
+                     padding:8px;overflow-y:auto;">
+                    <div style="font-size:10px;font-weight:700;color:var(--text2);
+                         text-transform:uppercase;margin-bottom:6px;">
+                        <i class="fa-solid fa-tags"></i> Palabras clave</div>
+                    <div id="tw-kw-chips" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="status-bar">
+        <div class="sb-item"><i class="fa-solid fa-circle" style="color:var(--success);font-size:7px;"></i> Operativo</div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-magnifying-glass"></i> Zoom: <b id="sb-zoom">—</b></div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-ruler"></i> 1:<b id="sb-scale">—</b></div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-layer-group"></i> Capas activas: <b id="sb-layers">0</b></div>
+        <div id="status-right">Cartografía: IGN España · OSM · DGT</div>
+    </div>
+
+</div><!-- /center -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL RESULTADOS
+═══════════════════════════════════════════════════════════ -->
+<div id="results-panel">
+    <div class="rp-hdr">
+        <i class="fa-solid fa-table-list" style="color:var(--accent);"></i>
+        <span>Resultados</span>
+        <button type="button" onclick="toggleResults()" aria-label="Cerrar resultados"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div id="results-list">
+        <div id="rp-empty">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            Haz clic en el mapa o activa capas para ver resultados aquí
+        </div>
+    </div>
+    <div id="rp-stats" style="display:none;">
+        <span><i class="fa-solid fa-circle-info"></i> <b id="rp-total">0</b> elementos</span>
+        <span><i class="fa-solid fa-skull"></i> <b id="rp-muertos">0</b> muertos</span>
+        <span><i class="fa-solid fa-person-falling"></i> <b id="rp-heridos">0</b> heridos</span>
+    </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- Context menu -->
+<div id="ctx-menu">
+    <div class="ctx-item" onclick="ctxAction('zoom-in')"><i class="fa-solid fa-magnifying-glass-plus"></i> Acercar aquí</div>
+    <div class="ctx-item" onclick="ctxAction('zoom-out')"><i class="fa-solid fa-magnifying-glass-minus"></i> Alejar</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="ctxAction('street-view')"><i class="fa-solid fa-street-view"></i> Street View</div>
+    <div class="ctx-item" onclick="ctxAction('copy-coords')"><i class="fa-solid fa-copy"></i> Copiar coordenadas</div>
+    <div class="ctx-item" onclick="ctxAction('add-note')"><i class="fa-solid fa-location-pin"></i> Añadir nota aquí</div>
+    <div class="ctx-item" onclick="ctxAction('clear-notes')"><i class="fa-solid fa-eraser"></i> Borrar anotaciones</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="ctxAction('measure-here')"><i class="fa-solid fa-ruler"></i> Medir desde aquí</div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+</div><!-- /#shell -->
+
+<script src="map-legend.js"></script>
+<script src="lenguaje-tecnico.js"></script>
+<script src="gemelo-seleccion.js"></script>
+<script src="datos-trazado.js?v=20261118-parametros"></script>
+<script src="visibilidad-trazado.js?v=20261118-miguel"></script>
+<script src="gis-core.js?v=20261201-etiquetador-n110"></script>
+<script src="revision-visual.js?v=20261127-panel-va"></script>
+<script src="voz-campo.js"></script>
+<script src="carriageway-inventory.js"></script>
+<script src="carriageway-surfaces.js"></script>
+<script src="automatic-video.js?v=20261127-panel-va"></script>
+<script src="estudio-enlace.js"></script>
+<script src="cenital-view.js"></script>
+<script src="detection-view.js"></script>
+<script src="firme-tramos.js"></script>
+<script src="vision-tracking.js"></script>
+<script src="contencion-balizamiento.js"></script>
+<script src="orden-mapa.js"></script>
+<script src="locucion.js?v=20261118-grabacion"></script>
+<script src="grabacion-locucion.js?v=20261118-grabacion"></script>
+<script src="medicion-fotograma.js?v=20261118-medicion"></script>
+<script src="informe-estado.js?v=20261127-informe"></script>
+<script src="study-analysis.js"></script>
+<script src="terreno-pnoa.js"></script>
+<script src="reconstruccion-estudio.js"></script>
+<script src="comparar-vistas.js"></script>
+<script src="barra-video.js"></script>
+<script src="consulta-alauda.js"></script>
+<script src="accidente-paso.js"></script>
+<script src="study-export-formats.js"></script>
+<script src="study-exports.js"></script>
+<script src="inventario-contrastado.js?v=20261202-acceso-fichas"></script>
+<script src="contencion-secuencia.js"></script>
+<script>
+compactarBarraVideo({studyLayout:true});
+async function mostrarDestinosDeEscritorio() {
+    const panel = document.getElementById('desktop-destinos');
+    const api = window.pywebview?.api;
+    if (!api?.listar_destinos || !panel.hidden) return;
+    try {
+        const grupos = await api.listar_destinos();
+        const contenido = document.createDocumentFragment();
+        for (const [nombre, destinos] of Object.entries(grupos)) {
+            const titulo = document.createElement('h3');
+            titulo.className = 'f-label';
+            titulo.textContent = nombre;
+            contenido.append(titulo);
+            for (const destino of destinos) {
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'f-btn secondary';
+                boton.textContent = destino;
+                boton.addEventListener('click', () => {
+                    api.abrir_destino(destino).catch(() => showToast('No se ha podido abrir ' + destino));
+                });
+                contenido.append(boton);
+            }
+        }
+        panel.replaceChildren(contenido);
+        panel.hidden = false;
+    } catch {
+        showToast('No se han podido cargar los estudios y materiales.');
+    }
+}
+window.addEventListener('pywebviewready', mostrarDestinosDeEscritorio, {once:true});
+if (window.pywebview?.api) mostrarDestinosDeEscritorio();
+</script>
+<script src="gemelo-recorrido-ligero.js"></script>
+<script src="estudio/revision.js"></script>
+<script src="estudio/informe.js"></script>
+<script src="estudio/nativo-recorrido.js"></script>
+<script src="estudio/nativo-mapa.js"></script>
+<script src="estudio/nativo-locucion.js"></script>
+<script src="estudio/nativo-paneles.js"></script>
+<script src="estudio/nativo-vision.js"></script>
+<script src="estudio/nativo-analisis.js"></script>
+<script src="estudio/nativo-anexo.js"></script>
+<script src="estudio/nativo-video.js"></script>
+<script src="estudio/mapa/visibilidad-terreno.js"></script>
+<script src="edicion.js"></script>
+</body>
+</html>

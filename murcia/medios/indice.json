@@ -1,0 +1,210 @@
+{
+  "GX010016": [
+    {
+      "inicio": 428.0,
+      "fin": 432.04,
+      "url": "medios/GX010016-10700.mp4",
+      "fps": 25
+    }
+  ],
+  "GX020016": [
+    {
+      "inicio": 0.0,
+      "fin": 2.04,
+      "url": "medios/GX020016-00000.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 45.0,
+      "fin": 50.0,
+      "url": "medios/GX020016-01125.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 78.4,
+      "fin": 82.44,
+      "url": "medios/GX020016-01960.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 406.0,
+      "fin": 410.04,
+      "url": "medios/GX020016-10150.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 452.0,
+      "fin": 456.04,
+      "url": "medios/GX020016-11300.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 497.0,
+      "fin": 501.04,
+      "url": "medios/GX020016-12425.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 741.32,
+      "fin": 745.36,
+      "url": "medios/GX020016-18533.mp4",
+      "fps": 25
+    }
+  ],
+  "GX030016": [
+    {
+      "inicio": 0.0,
+      "fin": 0.92,
+      "url": "medios/GX030016-00000.mp4",
+      "fps": 25
+    }
+  ],
+  "GX040016": [
+    {
+      "inicio": 158.8,
+      "fin": 164.64,
+      "url": "medios/GX040016-03970.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 222.0,
+      "fin": 226.04,
+      "url": "medios/GX040016-05550.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 333.0,
+      "fin": 337.04,
+      "url": "medios/GX040016-08325.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 677.2,
+      "fin": 681.24,
+      "url": "medios/GX040016-16930.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 724.0,
+      "fin": 728.68,
+      "url": "medios/GX040016-18100.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 731.92,
+      "fin": 735.96,
+      "url": "medios/GX040016-18298.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 745.0,
+      "fin": 749.04,
+      "url": "medios/GX040016-18625.mp4",
+      "fps": 25
+    }
+  ],
+  "GX050016": [
+    {
+      "inicio": 152.28,
+      "fin": 160.2,
+      "url": "medios/GX050016-03807.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 319.0,
+      "fin": 323.04,
+      "url": "medios/GX050016-07975.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 383.0,
+      "fin": 387.04,
+      "url": "medios/GX050016-09575.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 488.12,
+      "fin": 492.16,
+      "url": "medios/GX050016-12203.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 506.24,
+      "fin": 510.28,
+      "url": "medios/GX050016-12656.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 704.44,
+      "fin": 708.48,
+      "url": "medios/GX050016-17611.mp4",
+      "fps": 25
+    }
+  ],
+  "GX060016": [
+    {
+      "inicio": 0.0,
+      "fin": 2.04,
+      "url": "medios/GX060016-00000.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 83.0,
+      "fin": 87.04,
+      "url": "medios/GX060016-02075.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 167.0,
+      "fin": 169.0,
+      "url": "medios/GX060016-04175.mp4",
+      "fps": 25
+    }
+  ],
+  "GX010018": [
+    {
+      "inicio": 384.0,
+      "fin": 392.0,
+      "url": "medios/GX010018-09600.mp4",
+      "fps": 25
+    }
+  ],
+  "GX020018": [
+    {
+      "inicio": 384.0,
+      "fin": 392.0,
+      "url": "medios/GX020018-09600.mp4",
+      "fps": 25
+    }
+  ],
+  "GX030018": [
+    {
+      "inicio": 384.0,
+      "fin": 392.0,
+      "url": "medios/GX030018-09600.mp4",
+      "fps": 25
+    }
+  ],
+  "GX040018": [
+    {
+      "inicio": 384.0,
+      "fin": 392.0,
+      "url": "medios/GX040018-09600.mp4",
+      "fps": 25
+    }
+  ],
+  "GX050018": [
+    {
+      "inicio": 0.0,
+      "fin": 8.0,
+      "url": "medios/GX050018-00000.mp4",
+      "fps": 25
+    },
+    {
+      "inicio": 272.0,
+      "fin": 275.96,
+      "url": "medios/GX050018-06800.mp4",
+      "fps": 25
+    }
+  ]
+}

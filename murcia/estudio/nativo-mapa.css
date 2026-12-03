@@ -1,0 +1,14 @@
+#map-toolbar .tb-btn[aria-disabled=true], #ctx-menu [aria-disabled=true],
+#basemap-gallery .bm-thumb[aria-disabled=true] {
+    color:var(--text2); opacity:.58; cursor:default; filter:grayscale(1);
+}
+#murcia-gemelo-ventana {position:absolute;z-index:150;top:8px;right:8px;width:min(560px,85%);max-height:95%;display:flex;flex-direction:column;min-width:220px;min-height:110px;overflow:hidden;background:var(--bg1);border:1px solid var(--borde);border-radius:5px;box-shadow:0 6px 20px #1c344530;}
+.murcia-gemelo-barra {display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:32px;padding:4px 8px;cursor:move;background:var(--bg2);font-weight:600;}
+.murcia-gemelo-cuerpo {overflow:auto;min-height:0;flex:1}
+#murcia-medicion-imagen {box-sizing:border-box;width:min(940px,94vw);max-height:91vh;padding:12px;border:1px solid var(--borde);border-radius:5px;color:var(--text0);background:var(--bg1);}
+#murcia-medicion-imagen canvas {display:block;width:auto;max-width:100%;height:auto;max-height:65vh;cursor:crosshair;margin:8px 0;}
+#murcia-medicion-imagen output {display:block;font-variant-numeric:tabular-nums;}
+#murcia-medicion-imagen button {margin-right:6px;}
+.murcia-medicion-imagen {position:relative;width:fit-content;max-width:100%}
+#murcia-medicion-imagen #murcia-lupa {position:absolute;width:128px;height:128px;max-width:none;max-height:none;pointer-events:none;border:1px solid #fff;margin:0;}
+#murcia-medicion-imagen #murcia-lupa[hidden] {display:none}

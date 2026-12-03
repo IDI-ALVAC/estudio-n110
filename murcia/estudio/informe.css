@@ -1,0 +1,29 @@
+#informe .murcia-informe-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    margin-block: 1rem .5rem;
+}
+#informe select {
+    display: block;
+    max-width: 100%;
+    width: min(100%, 48rem);
+    margin-block: .5rem;
+}
+#informe section button + button { margin-inline-start: .45rem; }
+#informe section audio { display: block; max-width: 100%; margin-top: .5rem; }
+#informe section audio[hidden] { display: none; }
+#informe .murcia-documento-informe { overflow-wrap: anywhere; max-width: 80ch; }
+#informe .murcia-documento-informe li { margin-block: .25rem; }
+#murcia-informe-nativo .murcia-documento-informe { overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
+#murcia-informe-nativo .murcia-documento-informe h2 { font-size: 15px; margin: 12px 0 6px; }
+#murcia-informe-nativo .murcia-documento-informe h3 { font-size: 12px; margin: 10px 0 2px; }
+#murcia-informe-nativo .murcia-documento-informe p { margin: 3px 0 6px; }
+#murcia-informe-nativo:not([hidden]) { position:absolute; inset:0; z-index:1000; overflow:auto; background:var(--bg1); color:var(--text1); padding:14px 20px; }
+#murcia-informe-nativo[hidden] { display:none; }
+#murcia-informe-nativo > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+#murcia-informe-nativo .f-btn { display:inline-block; width:auto; margin:0 6px 6px 0; }
+#murcia-informe-nativo > details { margin:4px 0 8px; }
+#murcia-informe-nativo article { max-width:80ch; }
+#tw-list > #study-grabadora { padding:8px; }
