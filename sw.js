@@ -117,6 +117,7 @@ async function resolver(request, url) {
 self.addEventListener('fetch', event => {
     const url=new URL(event.request.url);
     if(url.origin!==scope.origin) return;
+    if(/^\/estudio-alauda(?:\/|$)/.test(url.pathname)) return;
     const local=url.pathname.startsWith(scope.pathname)?url.pathname.slice(scope.pathname.length):null;
     if(local!==null && /^(granada|murcia|alauda)(\/|$)/.test(local)) return;
     if(local!==null && (['','index.html','cliente-pages.js','sw.js','medir-informe.js','editor-recortes.js','editor-worker.js'].includes(local)
