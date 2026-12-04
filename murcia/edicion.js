@@ -14,7 +14,7 @@
             const etiqueta=importar.closest('label') || document.querySelector('label[for="video-file"]');
             if(etiqueta){etiqueta.setAttribute('aria-disabled','true');etiqueta.title='La incorporación de archivos está disponible en la edición de escritorio.';}
         }
-        panel?.querySelectorAll('button,input,select,textarea').forEach(e=>{e.disabled=true;e.title=motivo;});
+        panel?.querySelectorAll('button:not(#study-locucion),input,select,textarea').forEach(e=>{e.disabled=true;e.title=motivo;});
     }
     document.addEventListener('DOMContentLoaded',()=>{
         limitar();
