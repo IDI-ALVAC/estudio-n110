@@ -28,20 +28,7 @@ const CFG = {
 // La red de carreteras y los hitos kilometricos se cargan desde APIs locales
 // alimentadas con las MDB del proyecto y servicios oficiales del IGN.
 // ═══════════════════════════════════════════
-const DATA = {
-    senales: { type:'FeatureCollection', features:[
-        { type:'Feature', geometry:{ type:'Point', coordinates:[-2.3,42.41] },  properties:{ tipo:'R-301', descripcion:'Velocidad máxima 100', pk:35,  carretera:'A-12', margen:'CD', estado:'Bueno',   instalacion:'2019-03-10' } },
-        { type:'Feature', geometry:{ type:'Point', coordinates:[-2.0,42.37] },  properties:{ tipo:'P-1a', descripcion:'Curva peligrosa',      pk:62,  carretera:'A-12', margen:'CI', estado:'Regular', instalacion:'2017-06-20' } },
-        { type:'Feature', geometry:{ type:'Point', coordinates:[-1.85,42.35] }, properties:{ tipo:'S-13', descripcion:'Área de servicio',      pk:74,  carretera:'A-12', margen:'CD', estado:'Bueno',   instalacion:'2020-11-05' } },
-        { type:'Feature', geometry:{ type:'Point', coordinates:[-1.6,42.31] },  properties:{ tipo:'R-101', descripcion:'Ceda el paso',         pk:98,  carretera:'A-12', margen:'CI', estado:'Malo',    instalacion:'2015-04-18' } },
-        { type:'Feature', geometry:{ type:'Point', coordinates:[-2.7,42.44] },  properties:{ tipo:'R-401', descripcion:'Dirección prohibida',   pk:8,   carretera:'A-12', margen:'CD', estado:'Bueno',   instalacion:'2021-09-30' } },
-    ]},
-    guardavias: { type:'FeatureCollection', features:[
-        { type:'Feature', geometry:{ type:'LineString', coordinates:[[-2.45,42.425],[-2.38,42.42]] }, properties:{ tipo:'Bionda simple', longitud_m:600, pk_inicio:23.5, pk_fin:24.1, carretera:'A-12', margen:'CI', estado:'Bueno'   } },
-        { type:'Feature', geometry:{ type:'LineString', coordinates:[[-1.95,42.375],[-1.87,42.37]] }, properties:{ tipo:'Bionda doble',  longitud_m:800, pk_inicio:63.0, pk_fin:63.8, carretera:'A-12', margen:'CD', estado:'Regular' } },
-        { type:'Feature', geometry:{ type:'LineString', coordinates:[[-1.5,42.295],[-1.42,42.29]] },  properties:{ tipo:'New Jersey',    longitud_m:400, pk_inicio:105,  pk_fin:105.4,carretera:'A-12', margen:'CI', estado:'Bueno'   } },
-    ]},
-};
+const DATA = {senales:{type:'FeatureCollection',features:[]}, guardavias:{type:'FeatureCollection',features:[]}};
 
 // ═══════════════════════════════════════════
 // ESTADO
@@ -127,17 +114,17 @@ function initMap() {
     // ── Capas base ──
     layers.osm = baseTile(new ol.source.OSM(), true);
     layers.pnoa = baseTile(new ol.source.TileWMS({
-        url: CFG.wms.pnoa,
+        crossOrigin:'anonymous', url: CFG.wms.pnoa,
         params: { LAYERS:'OI.OrthoimageCoverage', FORMAT:'image/jpeg', VERSION:'1.3.0' },
         attributions: '© IGN España'
     }), false);
     layers.ign = baseTile(new ol.source.TileWMS({
-        url: CFG.wms.ign,
+        crossOrigin:'anonymous', url: CFG.wms.ign,
         params: { LAYERS:'IGNBaseOrto', FORMAT:'image/png', VERSION:'1.3.0' },
         attributions: '© IGN España'
     }), false);
     layers.topo = baseTile(new ol.source.TileWMS({
-        url: CFG.wms.mtn,
+        crossOrigin:'anonymous', url: CFG.wms.mtn,
         params: { LAYERS:'mtn_rasterizado', FORMAT:'image/png', VERSION:'1.3.0' },
         attributions: '© IGN España'
     }), false);
@@ -475,7 +462,7 @@ function onMapClick(evt) {
 
     const hits = [];
     map.forEachFeatureAtPixel(evt.pixel, (f, l) => {
-        if ([layers.notas, measureLayer, VIDEO.layers.full, VIDEO.layers.done, VIDEO.layers.car, GEM_MAP_LAYER, GEM_SELECTION_LAYER].includes(l)) return;
+        if ([layers.notas, measureLayer, layers.murcia_traza, layers.murcia_camara, VIDEO.layers.full, VIDEO.layers.done, VIDEO.layers.car, GEM_MAP_LAYER, GEM_SELECTION_LAYER].includes(l)) return;
         const members = f.get('features') || [f];
         members.filter(member => !member.get('_hidden')).forEach(member => hits.push({ feature: member, layer: l, clusterCount: members.length }));
     }, { hitTolerance: 8 });
@@ -523,7 +510,7 @@ function onMapClick(evt) {
     const props = { ...feature.getProperties() };
     delete props.geometry;
     if (typeof isStudyDetection === 'function' && isStudyDetection(props)) {
-        if (!props.pk && referenceCoord) { try { feature.set('pk',pkLabel(referenceCoord)); } catch (_) {} }
+        // Murcia conserva únicamente la kilometración propia de la fuente.
         showDetectionEvidence(feature,evt.coordinate);
         populateResults(hits);
         return;
@@ -802,7 +789,7 @@ function populateResults(hits) {
     const stats = document.getElementById('rp-stats');
     const countBadge = document.getElementById('results-count');
 
-    list.innerHTML = '';
+    list.replaceChildren(empty);
 
     if (hits.length === 0) {
         empty.style.display = '';
@@ -3403,7 +3390,7 @@ function syncVideoFrame() {
     // recorrido 3D. El tiempo y el p.k. del reproductor siguen siendo los suyos.
     const videoCur = tourTime === null ? cur : videoTrackPosition(tc);
     const spd = videoAt ? pts[videoAt.r === 1 ? videoAt.j : videoAt.i].speed : null;
-    const pk = videoCur ? pkLabel(videoCur) : null;
+    const pk = videoCur ? window.MurciaMapaNativo?.lectura(tc)?.pk : null;
     const readout = document.getElementById('vp-readout');
     const salto = VIDEO.pkSeek;
     const pkPorDistancia = salto && salto.generation === VIDEO.loadGeneration && Math.abs(salto.time - time) < 0.001

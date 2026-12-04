@@ -66,6 +66,10 @@ async function openPnoaReference(selection = null) {
     currentGuard = setInterval(() => { if (obsolete()) win._closePnoa(); }, 500);
     let failureMessage = 'No se pudo abrir el terreno preparado. Vuelve a intentarlo.';
     try {
+        if (window.MurciaRecorrido) {
+            await window.MurciaRecorrido.terrenoPNOA({win,view,toolbar,info,footer,signal:controller.signal});
+            return;
+        }
         const response = await apiFetch('/api/pnoa-reference?file=' + encodeURIComponent(name), {signal: controller.signal});
         const data = await response.json();
         if (obsolete()) { win._closePnoa(); return; }

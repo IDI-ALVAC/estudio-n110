@@ -22,6 +22,9 @@
 #murcia-informe-nativo .murcia-documento-informe p { margin: 3px 0 6px; }
 #murcia-informe-nativo:not([hidden]) { position:absolute; inset:0; z-index:1000; overflow:auto; background:var(--bg1); color:var(--text1); padding:14px 20px; }
 #murcia-informe-nativo[hidden] { display:none; }
+body:has(#murcia-informe-nativo:not([hidden])) :is(#pnoa-reference-window,#murcia-gemelo-ventana,#video-player) {
+    visibility: hidden;
+}
 #murcia-informe-nativo > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
 #murcia-informe-nativo .f-btn { display:inline-block; width:auto; margin:0 6px 6px 0; }
 #murcia-informe-nativo > details { margin:4px 0 8px; }

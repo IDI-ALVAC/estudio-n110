@@ -52,28 +52,21 @@
             return s;
         });
     }
+    const iniciarMapaNativo=window.initMap, fondoNativo=window.changeBase, medirNativo=window.startMeasure;
+    let ortofotoLocal, fondo='ign';
     function setupMap(){
-        const popup=byId('popup');isolateMapPopupPointers(popup);
-        popupOverlay=new ol.Overlay({element:popup,positioning:'bottom-center',offset:[0,-6],autoPan:true});
-        layers={};
-        for(const key of ['osm','ign','topo','catastro','trafico','senales','inventario','guardavias','accidentes','expedientes','denuncias','incidencias','waze']){
-            layers[key]=emptyVectorLayer(null,0);
-        }
-        layers.pnoa=new ol.layer.Image({visible:false,zIndex:0});
-        layers.trazado=new ol.layer.Vector({source:new ol.source.Vector(),style:roadStyle,zIndex:4,declutter:true,visible:false});
-        layers.hitos=new ol.layer.Vector({source:new ol.source.Vector(),style:markerStyle,zIndex:5,declutter:true,visible:false});
-        layers.notas=emptyVectorLayer(styleNota,91);layers.notas.setVisible(true);
-        traceLayer=layers.murcia_traza=emptyVectorLayer(line('#1995dc',5),95);traceLayer.setVisible(true);
-        cameraLayer=layers.murcia_camara=emptyVectorLayer(styleCar,98);cameraLayer.setVisible(true);
-        map=new ol.Map({target:'map',overlays:[popupOverlay],layers:Object.values(layers),view:new ol.View({
-            center:from([-1.145,37.99]),zoom:12,minZoom:5,maxZoom:21}),controls:ol.control.defaults.defaults({
-            rotate:false,attribution:true}).extend([new ol.control.ScaleLine({units:'metric'})])});
-        map.on('pointermove',onPointerMove);
-        map.on('singleclick',mapClick);
+        CFG.center=[-1.145,37.99];CFG.zoom=12;
+        iniciarMapaNativo();
+        map.removeLayer(layers.trazado);
+        layers.trazado=emptyVectorLayer(roadStyle,4);map.addLayer(layers.trazado);
+        layers.hitos.setStyle(markerStyle);
+        ortofotoLocal=new ol.layer.Image({visible:false,zIndex:1});map.addLayer(ortofotoLocal);
+        traceLayer=layers.murcia_traza=emptyVectorLayer(line('#1995dc',5),95);
+        cameraLayer=layers.murcia_camara=emptyVectorLayer(styleCar,98);
+        for(const capa of [traceLayer,cameraLayer]){capa.setVisible(true);map.addLayer(capa);}
+        map.un('singleclick',onMapClick);map.on('singleclick',mapClick);
         map.on('pointerdrag',()=>{follow=false;});
-        map.getViewport().addEventListener('contextmenu',onRightClick);
-        map.getView().on('change:resolution',updateStatusBar);
-        updateStatusBar();
+        changeBaseLocal(fondo);
     }
     function makePoints(groups){
         const rows=[];let segment=-1;
@@ -140,8 +133,14 @@
         showPopup(c,'Estación de la cámara · '+study.id,decimals(punto.t,2)+' s · '+decimals(punto.lat,6)+'°, '+decimals(punto.lon,6)+'°');
     }
     function lectura(t){
-        const p=sample(t),ref=refAt(t),label=ref?.texto.split(' · ')[1],pk=label?.startsWith('salida')?null:label?.replace(/^km\s+/,'');
-        return {lat:p?.ll[1]??null,lon:p?.ll[0]??null,velocidadKmh:p?.speed??null,pk:pk??null,fuentePk:ref?.tipo??null};
+        const p=sample(t), indice=study?.carreteras;
+        const cuadro=Math.floor(t*(study?.fps||25)+1e-7);
+        const refs=indice?.referencias.filter(r=>Math.floor(r.t*study.fps+1e-7)===cuadro)||[];
+        const ref=refs.find(r=>r.tipo==='hito_visible') || refs.find(r=>Number.isFinite(r.pk)) || refs[0];
+        const via=ref?.carretera || indice?.tramos.find(r=>r.desde<=t && t<=r.hasta)?.carretera;
+        const pk=Number.isFinite(ref?.pk)?String(ref.pk):null;
+        return {lat:p?.ll[1]??null,lon:p?.ll[0]??null,velocidadKmh:p?.speed??null,carretera:via??null,pk,
+            fuentePk:pk===null?null:ref.tipo==='hito_visible'?'imagen':'GPS e hito IGN'};
     }
     function situar(t){
         if(!study || !Number.isFinite(t))return;
@@ -198,7 +197,9 @@
         const ll=ol.proj.toLonLat(evt.coordinate);lastClickCoord=evt.coordinate;
         byId('gps-lon').value=ll[0].toFixed(6);byId('gps-lat').value=ll[1].toFixed(6);
         const gps=activeTool==='measureDist' && mode==='gps';
-        const p=(gps || activeTool==='identify') && traceLayer.getVisible()?nearest(evt.coordinate):null;
+        const objetoIGN=activeTool==='identify' && map.hasFeatureAtPixel(evt.pixel,{
+            layerFilter:layer=>layer===layers.trazado || layer===layers.hitos,hitTolerance:6});
+        const p=(gps || activeTool==='identify' && !objetoIGN) && traceLayer.getVisible()?nearest(evt.coordinate):null;
         if(gps){
             if(!p){aviso('Pulse sobre el tramo azul con posición GPS.');return;}
             if(!selectedStart){
@@ -217,7 +218,7 @@
             emit(p.t);const txt=decimals(p.t,2)+' s · '+decimals(p.ll[1],5)+'°, '+decimals(p.ll[0],5)+'°';
             showPopup(p.xy,'Cámara · '+study.id,txt);return;
         }
-        if(activeTool==='identify'){
+        if(activeTool==='identify' || activeTool==='selectBox'){
             // populateResults del núcleo reutiliza su nodo vacío. Restaurarlo antes de otra selección.
             clearResults();onMapClick(evt);
         }
@@ -255,18 +256,16 @@
             .filter(l=>l?.getVisible() && (l===layers.pnoa?l.getSource():l.getSource()?.getFeatures?.().length)).length;
     }
     function changeBaseLocal(key){
-        if(key==='pnoa' && !study?.entry?.puntos_raster){aviso(coverage());return;}
-        if(!['osm','ign','pnoa'].includes(key)){aviso('Este estudio dispone de la cartografía vectorial IGN y el recorte PNOA local.');return;}
-        if(key==='osm' || key==='ign'){
-            for(const name of ['trazado','hitos']){layers[name].setVisible(key==='ign');byId('chk-'+name).checked=key==='ign';}
-        }
-        layers.pnoa.setVisible(key==='pnoa');byId('study-basemap').value=key;
-        for(const item of document.querySelectorAll('.bm-thumb'))item.classList.toggle('active',item.dataset.base===key);
+        if(!['osm','ign','pnoa','topo'].includes(key))return;
+        fondo=key;
+        fondoNativo(key,document.querySelector('.bm-thumb[data-base="'+key+'"]'));
+        ortofotoLocal?.setVisible(key==='pnoa' && !!study?.entry?.puntos_raster);
         counts();
     }
     function pnoaFocus(){
-        if(!study?.entry?.puntos_raster){aviso(coverage());return;}
-        changeBaseLocal('pnoa');const b=ol.proj.transformExtent(raster.bbox,'EPSG:4326','EPSG:3857');
+        changeBaseLocal('pnoa');
+        if(!study?.entry?.puntos_raster){fit();return;}
+        const b=ol.proj.transformExtent(raster.bbox,'EPSG:4326','EPSG:3857');
         map.getView().fit(b,{padding:[40,30,40,55],maxZoom:17});follow=false;
     }
     function setFacts(){
@@ -279,10 +278,7 @@
                 notice.append(button);
             }
         }else notice.textContent='Este capítulo carece de referencias kilométricas leídas en imagen o sincronizadas con la grabadora.';
-        const option=byId('study-basemap').querySelector('[value=pnoa]');option.disabled=!study?.entry?.puntos_raster;
-        document.querySelector('.bm-thumb[data-base=pnoa]').title=study?.entry?.puntos_raster?'Ortofoto local IGN/CNIG de unos 3 m/píxel, con ejes e hitos impresos.':coverage();
-        byId('mn-opcion-orto').disabled=!study?.entry?.puntos_raster;
-        if(!study?.entry?.puntos_raster && mode==='ortofoto'){mode='gps';byId('mn-modo').value=mode;}
+        document.querySelector('.bm-thumb[data-base=pnoa]').title='Ortofoto del IGN y recorte PNOA local en su cobertura.';
         counts();updatePlugins();
     }
     function viewLink(){
@@ -313,6 +309,21 @@
     function buscarPK(value,road){
         const pk=parsePK(value);
         if(pk===null)return {mensaje:'Indique un PK numérico o un hito y metros, por ejemplo 580+100.'};
+        const pasos=(study?.carreteras?.referencias||[]).filter(r=>Number.isFinite(r.pk) &&
+            Math.abs(r.pk-pk)<.00001 && (!road || r.carretera===road));
+        const vias=[...new Set(pasos.map(r=>r.carretera))];
+        if(vias.length>1)return {mensaje:'El PK aparece en '+vias.join(' y ')+'. Seleccione la carretera en la pestaña P.K.'};
+        if(pasos.length){
+            // Una lectura en imagen es la referencia directa. Para pasos repetidos
+            // por el mismo hito usa el más cercano al instante actual del capítulo.
+            const ref=pasos.find(r=>r.tipo==='hito_visible') ||
+                pasos.reduce((a,b)=>Math.abs(a.t-study.t)<=Math.abs(b.t-study.t)?a:b);
+            const t=Math.floor(ref.t*study.fps+1e-7)/study.fps;
+            emit(t);
+            const fuente=ref.tipo==='hito_visible'?'Imagen':'GPS e hito IGN';
+            const otros=pasos.length>1?' Instantes documentados: '+pasos.map(r=>decimals(r.t,2)+' s').join(', ')+'.':'';
+            return {emitido:true,t,carretera:ref.carretera,nota:fuente+' · '+ref.carretera+' · PK '+pk+' · '+decimals(ref.t,2)+' s. '+ref.evidencia+otros};
+        }
         const ref=study?.entry?.pk.find(p=>{
             const [name,label]=p.texto.split(' · ');
             // Una salida de enlace citada por su número no acredita un PK.
@@ -354,26 +365,9 @@
         }
     }
     function drawMeasurement(type){
-        selectedStart=null;if(type==='LineString' && mode==='gps'){aviso('Pulse el inicio y el final en el mismo tramo GPS.');return;}
-        if(!study?.entry?.puntos_raster){
-            aviso('La medición en ortofoto requiere un capítulo con cobertura PNOA local.');clearMeasure();return;
-        }
-        changeBaseLocal('pnoa');
-        measureDraw=new ol.interaction.Draw({source:measureLayer.getSource(),type,
-            condition:event=>{
-                if(!layers.pnoa.getVisible())return false;
-                const ok=ol.extent.containsCoordinate(raster.bbox,ol.proj.toLonLat(event.coordinate));
-                if(!ok)aviso('Seleccione puntos dentro del recorte de ortofoto.');
-                return ok;
-            }});
-        map.addInteraction(measureDraw);
-        measureDraw.on('drawend',e=>{
-            const shape=e.feature.getGeometry(),area=type==='Polygon';
-            const msg='≈ '+decimals(area?ol.sphere.getArea(shape):ol.sphere.getLength(shape))+(area?' m²':' m')+' · PNOA de unos 3 m/píxel';
-            const coord=area?shape.getInteriorPoint().getCoordinates():shape.getLastCoordinate();
-            byId('mn-medida').textContent=msg;showPopup(coord,area?'Superficie en planta':'Distancia en planta',msg);
-        });
-        aviso('Marque los vértices dentro de la ortofoto. Doble clic para terminar.');
+        selectedStart=null;
+        if(type==='LineString' && mode==='gps'){aviso('Pulse el inicio y el final en el mismo tramo GPS.');return;}
+        medirNativo(type);
     }
     function updatePlugins(){
         const node=byId('mn-complementos');if(!node)return;
@@ -431,19 +425,8 @@
         byId('search-input').placeholder='Buscar carretera en Murcia…';
         byId('search-btn').setAttribute('aria-label','Buscar carretera del corredor local');
         byId('coex-refresh').textContent='Consultar cobertura local';byId('coex-refresh').onclick=()=>{counts();aviso(coverage());};
-        const neutral=document.querySelector('.bm-thumb[data-base=osm]');
-        neutral.querySelector('.bm-label').textContent='Recorrido';neutral.querySelector('.bm-placeholder').textContent='GPS';neutral.title='Mapa del recorrido GPS';neutral.querySelector('img').hidden=true;
-        byId('study-basemap').querySelector('[value=osm]').textContent='Mapa del recorrido';
-        for(const id of ['topo']){
-            const thumb=document.querySelector('.bm-thumb[data-base='+id+']');
-            thumb.onclick=()=>aviso('Esta base no está en el archivo local de Murcia.');
-            thumb.title='Sin teselas locales para este corredor';thumb.setAttribute('aria-disabled','true');
-            byId('study-basemap').querySelector('[value='+id+']').disabled=true;
-        }
-        document.querySelector('.bm-thumb[data-base=ign] .bm-label').textContent='Ejes IGN';
         const thumbnail=document.querySelector('.bm-thumb[data-base=pnoa] img');
         thumbnail.onload=()=>{thumbnail.hidden=false;};thumbnail.src=local+'pnoa.jpg';
-        byId('study-basemap').querySelector('[value=ign]').textContent='Cartografía local IGN';
         document.querySelector('label[for=chk-trazado] small').textContent='(IGN local)';
         byId('chk-trazado').checked=false;byId('chk-hitos').checked=false;
         const sourceHint='Murcia carece de un inventario georreferenciado de esta capa. Las imágenes revisadas se abren en Estudio de carretera.';
@@ -474,9 +457,10 @@
         hint(filters[1],'mn-inventario',sourceHint);
         const sec=byId('btn-dist').parentElement;
         const select=document.createElement('select');select.className='f-input';select.id='mn-modo';select.setAttribute('aria-label','Base para medir distancias');
-        select.add(new Option('Distancia por la traza GPS','gps'));const ortho=new Option('Distancia en planta sobre PNOA','ortofoto');ortho.id='mn-opcion-orto';select.add(ortho);
+        select.add(new Option('Distancia y área en planta','planta'));
+        select.add(new Option('Distancia por la traza GPS','gps'));mode='planta';
         select.onchange=()=>{mode=select.value;clearMeasure();};sec.insertBefore(select,byId('btn-dist'));
-        hint(sec,'mn-medida','El área se mide dentro de la ortofoto. El recorrido GPS sólo admite puntos en un tramo continuo.');
+        hint(sec,'mn-medida','Las medidas en planta son estimadas. La longitud por GPS requiere dos puntos del mismo tramo continuo.');
         hint(byId('pk-pane'),'mn-referencias','');
         hint(byId('tab-plugins'),'mn-complementos','');updatePlugins();
         const receipt=hint(document.querySelector('[onclick="exportPNG()"]').parentElement,'mn-exportacion','Las exportaciones se guardan en la carpeta del capítulo dentro del proyecto.');
@@ -485,16 +469,7 @@
             el.title='Centrar y seguir la cámara de Murcia';el.setAttribute('aria-label',el.title);
             if(el.classList.contains('tool-btn'))el.childNodes[2].textContent=' Cámara del recorrido ';
         }
-        for(const el of document.querySelectorAll('[onclick="openStreetView()"],[onclick*="ctxAction(\'street-view\')"]')){
-            const why='Street View requiere un servicio externo. El estudio de Murcia funciona con cartografía local.';
-            disable(el,why);el.setAttribute('aria-label','Street View. '+why);el.onclick=null;
-        }
-        const ref=byId('btn-pnoa-reference');if(ref){ref.onclick=pnoaFocus;ref.title='Abrir en planta el recorte local de ortofoto PNOA de unos 3 m/píxel. El modelo de elevaciones se consulta en el gemelo.';}
-        const dest=byId('desktop-destinos');dest.hidden=false;
-        for(const [id,title] of [['GX010016','Salida del 17 de noviembre'],['GX010018','Salida del 19 de noviembre']]){
-            const button=document.createElement('button');button.type='button';button.className='f-btn secondary';
-            button.textContent=title;button.onclick=()=>{document.querySelector('.stab[data-tab=video]').click();window.MurciaVideoNativo?.abrir(id);};dest.append(button);
-        }
+        const ref=byId('btn-pnoa-reference');if(ref){ref.onclick=()=>window.MurciaRecorrido.abrirPNOA();ref.title='Abrir la ortofoto PNOA del recorrido.';}
         const keyButton=byId('pk-lookup-button');keyButton.title='Localizar un PK acreditado por imagen, grabadora o hito oficial';
         // El arranque del núcleo solicita también su contador: aquí sólo cuentan los datos de Murcia.
         // El temporizador creado por gis-core conserva su primera función de importación.
@@ -506,20 +481,21 @@
         window.MurciaRecorrido?.cerrar(nextId);
         version++;study=null;car=null;selectedStart=null;follow=false;
         if(!map)return;
-        setContent(traceLayer,[]);setContent(cameraLayer,[]);layers.pnoa.setVisible(false);
+        VIDEO.points=[];setContent(traceLayer,[]);setContent(cameraLayer,[]);ortofotoLocal.setVisible(false);
         clearMeasure();clearResults();closePopup();
         byId('status-right').textContent='Murcia · Cartografía local IGN/CNIG';
     }
     async function abrir(ficha){
         cerrar(ficha.id);const current=version;
         const terreno=window.MurciaRecorrido?.preparar(ficha.id);
-        study={id:ficha.id,t:ficha.inicio||0,points:[],entry:null,anexo:!!ficha.anexo,
+        study={id:ficha.id,t:ficha.inicio||0,fps:ficha.fps||25,points:[],entry:null,anexo:!!ficha.anexo,
             fuente:ficha.anexo?(ficha.mapa?.fuente||'GPS del archivo incorporado'):'GoPro GPS9'};
-        const [index,data]=await Promise.all([json(local+'indice.json'),json(local+'ign.json'),terreno]);
+        const [index,data,selector]=await Promise.all([json(local+'indice.json'),json(local+'ign.json'),
+            ficha.anexo?null:json(local+'selector-carreteras.json'),terreno]);
         if(version!==current)return;
         const entry=ficha.anexo?ficha.mapa:index.videos[ficha.id];if(!entry)throw Error('Falta la ficha cartográfica');
-        study.entry=entry;carto(data);raster=index.raster;
-        if(!layers.pnoa.getSource())layers.pnoa.setSource(new ol.source.ImageStatic({
+        study.entry=entry;study.carreteras=selector?.porId[ficha.id];carto(data);raster=index.raster;
+        if(!ortofotoLocal.getSource())ortofotoLocal.setSource(new ol.source.ImageStatic({
             url:local+'pnoa.jpg',projection:'EPSG:4326',imageExtent:raster.bbox,attributions:'Ortofoto PNOA · IGN/CNIG'}));
         fieldFilter=null;byId('f-acc-carretera').value='';byId('f-acc-pk-ini').value='';byId('f-acc-pk-fin').value='';
         displayFiltered();
@@ -533,6 +509,7 @@
                 groups[ficha.id==='GX010016'?'unshift':'push']({points:extra.puntos,offset:0});
             }
             study.points=makePoints(groups);
+            VIDEO.points=study.points.map(p=>({t:p.t,lon:p.ll[0],lat:p.ll[1],c:p.xy,segment:p.segment,speed:p.speed}));
             // La edición corta la traza en el límite del recinto. Dos fijaciones consecutivas
             // del mismo original pueden situar ese fotograma aun conservando dos líneas independientes.
             study.borders=new Set();
@@ -556,12 +533,12 @@
         }else{
             map.getView().setCenter(from([-1.145,37.99]));map.getView().setZoom(12);
         }
-        byId('pk-carretera').value=entry.pk[0]?.texto.split(' · ')[0]||'';
-        study.preparado=true;changeBaseLocal('osm');setFacts();window.MurciaRecorrido?.capitulo(ficha);situar(study.t);restoreView();
+        byId('pk-carretera').value=entry.pk[0]?.texto.split(' · ')[0] || study.carreteras?.carreteras[0] || '';
+        study.preparado=true;changeBaseLocal(fondo);setFacts();window.MurciaRecorrido?.capitulo(ficha);situar(study.t);restoreView();
     }
 
     // Las llamadas de los mandos y del propio arranque de gis-core conservan sus nombres.
-    // Se sustituyen antes de DOMContentLoaded para que no se construyan teselas externas.
+    // El núcleo crea el mapa y las herramientas. Murcia suministra los datos del capítulo.
     window.initMap=setupMap;
     window.loadOfficialRoadData=window.loadCoexLayers=()=>{};
     window.loadCoexStatus=counts;
@@ -597,8 +574,7 @@
         follow=true;map.getView().setZoom(Math.max(16,map.getView().getZoom()));centerCamera(p.xy);
     };
     window.fitTrack=fit;
-    window.openStreetView=window.openStreetViewAt=()=>aviso('Street View requiere un servicio externo.');
-    window.openPnoaReference=pnoaFocus;
+    window.openPnoaReference=()=>window.MurciaRecorrido.abrirPNOA();
     document.addEventListener('DOMContentLoaded',setupUI);
     window.MurciaMapaNativo={abrir,situar,cerrar,lectura,buscarPK,datosGemelo,verEstacion};
 })();

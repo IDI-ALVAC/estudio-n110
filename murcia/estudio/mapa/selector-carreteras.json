@@ -1,0 +1,1798 @@
+{
+  "version": 1,
+  "fuentes": [
+    "GPS de la cámara",
+    "IGN/CNIG · red viaria e hitos kilométricos",
+    "Fotogramas del recorrido"
+  ],
+  "metodo": "Muestras GPS con DOP hasta 8, sin salto mayor de 1 s. Eje IGN a 10 m o menos con diferencia de rumbo hasta 25 grados y 5 m de margen sobre viales distintos o ramales paralelos de la cartografía disponible. Cada porción dura al menos 8 s y avanza al menos 150 m. Para una foto puntual se contrasta la calzada visible con el eje y el rumbo en ambos lados del instante, con al menos cuatro muestras a 4 m del eje o menos. Un paso cartográfico requiere hito de la misma vía a 22 m o menos. Los dos PK del rótulo identifican los hitos mínimo y máximo observados. Los extremos de PK acreditados para un tramo figuran en pkDesde y pkHasta. Los carteles de destino no identifican la vía recorrida.",
+  "porId": {
+    "GX010016": {
+      "etiqueta": "MU-33 (hitos PK 7 y 9) / MU-30 (hitos PK 1 y 4) / A-30 (hitos PK 144 y 145) · 17/11 · Cap. 01",
+      "carreteras": [
+        "MU-33",
+        "MU-30",
+        "A-30"
+      ],
+      "referencias": [
+        {
+          "carretera": "MU-33",
+          "pk": 7,
+          "t": 293.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332400",
+          "distanciaM": 1.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332400. Distancia en planta 1.8 m."
+        },
+        {
+          "carretera": "MU-33",
+          "pk": 8,
+          "t": 341.57,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332401",
+          "distanciaM": 4.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332401. Distancia en planta 4.8 m."
+        },
+        {
+          "carretera": "MU-33",
+          "pk": 9,
+          "t": 384.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332402",
+          "distanciaM": 7.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332402. Distancia en planta 7.0 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 4,
+          "t": 430,
+          "tipo": "hito_visible",
+          "evidencia": "Hito leído en el fotograma 10.750 del original. Los hitos IGN de km 4 están a 12 y 17 m de la cámara."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 4,
+          "t": 431.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332442",
+          "distanciaM": 4.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332442. Distancia en planta 4.5 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 3,
+          "t": 482.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332441",
+          "distanciaM": 3.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332441. Distancia en planta 3.0 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 2,
+          "t": 532.58,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332440",
+          "distanciaM": 3.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332440. Distancia en planta 3.6 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 1,
+          "t": 579.57,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332439",
+          "distanciaM": 1.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332439. Distancia en planta 1.2 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 145,
+          "t": 673.58,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323518",
+          "distanciaM": 2.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323518. Distancia en planta 2.0 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 144,
+          "t": 722.58,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332444",
+          "distanciaM": 2.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332444. Distancia en planta 2.0 m."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "MU-33",
+          "desde": 287.07,
+          "hasta": 384.57,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296747,
+            300300311232,
+            300300311236
+          ],
+          "distanciaMaxEjeM": 5.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-33",
+          "desde": 293.07,
+          "hasta": 341.57,
+          "pkDesde": 7,
+          "pkHasta": 8,
+          "ejesIGN": [
+            300300296747,
+            300300311232,
+            300300311236
+          ],
+          "distanciaMaxEjeM": 5.3,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332400 y VIAL_PK300300332401, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "MU-33",
+          "desde": 341.57,
+          "hasta": 384.07,
+          "pkDesde": 8,
+          "pkHasta": 9,
+          "ejesIGN": [
+            300300296747,
+            300300311232,
+            300300311236
+          ],
+          "distanciaMaxEjeM": 5.3,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332401 y VIAL_PK300300332402, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 426.07,
+          "hasta": 468.07,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300300836
+          ],
+          "distanciaMaxEjeM": 3.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 471.57,
+          "hasta": 525.57,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300300837
+          ],
+          "distanciaMaxEjeM": 2.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 532.58,
+          "hasta": 565.08,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296943,
+            300300296944,
+            300300300838,
+            300300300839,
+            300300304812
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 569.58,
+          "hasta": 601.08,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300304813
+          ],
+          "distanciaMaxEjeM": 2.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 607.58,
+          "hasta": 635.07,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296330,
+            300300296331,
+            300300304315,
+            300300304316,
+            300300304323,
+            300300304814
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 643.58,
+          "hasta": 657.58,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050304318
+          ],
+          "distanciaMaxEjeM": 2.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 664.58,
+          "hasta": 691.08,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050304319
+          ],
+          "distanciaMaxEjeM": 2.4,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 699.58,
+          "hasta": 726.08,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050296324,
+            300050296332,
+            300050304320,
+            300050304321,
+            300050304324
+          ],
+          "distanciaMaxEjeM": 3.4,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 732.58,
+          "hasta": 755.07,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050296327,
+            300050304322
+          ],
+          "distanciaMaxEjeM": 3.5,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX020016": {
+      "etiqueta": "A-30 (hitos PK 141 y 142) / A-7 (hitos PK 580 y 591) · 17/11 · Cap. 02",
+      "carreteras": [
+        "A-30",
+        "A-7"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-30",
+          "pk": 142,
+          "t": 56.48,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323517",
+          "distanciaM": 5.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323517. Distancia en planta 5.0 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 141,
+          "t": 102.98,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323521",
+          "distanciaM": 2.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323521. Distancia en planta 2.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 580,
+          "t": 255.89,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050334692",
+          "distanciaM": 3.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050334692. Distancia en planta 3.6 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 581,
+          "t": 301.39,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300334691",
+          "distanciaM": 4.4,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300334691. Distancia en planta 4.4 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 582,
+          "t": 347.39,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300333003",
+          "distanciaM": 4.9,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300333003. Distancia en planta 4.9 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 583,
+          "t": 393.39,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300333001",
+          "distanciaM": 5.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300333001. Distancia en planta 5.5 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 584,
+          "t": 437.39,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300346042",
+          "distanciaM": 3.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300346042. Distancia en planta 3.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 585,
+          "t": 484.89,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332998",
+          "distanciaM": 5.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332998. Distancia en planta 5.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 586,
+          "t": 530.4,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332996",
+          "distanciaM": 3.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332996. Distancia en planta 3.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 587,
+          "t": 576.89,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332995",
+          "distanciaM": 5.4,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332995. Distancia en planta 5.4 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 588,
+          "t": 624.4,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332993",
+          "distanciaM": 5.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332993. Distancia en planta 5.1 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 589,
+          "t": 671.9,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332990",
+          "distanciaM": 3.9,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332990. Distancia en planta 3.9 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 590,
+          "t": 719.4,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332987",
+          "distanciaM": 2.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332987. Distancia en planta 2.8 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 591,
+          "t": 764.9,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332985",
+          "distanciaM": 5.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332985. Distancia en planta 5.2 m."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "A-30",
+          "desde": 51.47,
+          "hasta": 66.48,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050296333,
+            300050304309,
+            300050304314
+          ],
+          "distanciaMaxEjeM": 3.0,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 71.49,
+          "hasta": 109.48,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050304313
+          ],
+          "distanciaMaxEjeM": 3.0,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 116.99,
+          "hasta": 135.49,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050304312
+          ],
+          "distanciaMaxEjeM": 6.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 218.89,
+          "hasta": 307.89,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050112332,
+            300300312692
+          ],
+          "distanciaMaxEjeM": 2.5,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 255.89,
+          "hasta": 301.39,
+          "pkDesde": 580,
+          "pkHasta": 581,
+          "ejesIGN": [
+            300050112332,
+            300300312692
+          ],
+          "distanciaMaxEjeM": 2.5,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300050334692 y VIAL_PK300300334691, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 313.39,
+          "hasta": 358.89,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312690,
+            300300312691
+          ],
+          "distanciaMaxEjeM": 3.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 362.89,
+          "hasta": 460.39,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312402,
+            300300312689,
+            300300312695
+          ],
+          "distanciaMaxEjeM": 3.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 393.39,
+          "hasta": 437.39,
+          "pkDesde": 583,
+          "pkHasta": 584,
+          "ejesIGN": [
+            300300312402,
+            300300312689,
+            300300312695
+          ],
+          "distanciaMaxEjeM": 3.3,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300333001 y VIAL_PK300300346042, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 471.39,
+          "hasta": 485.89,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312696
+          ],
+          "distanciaMaxEjeM": 2.6,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 489.39,
+          "hasta": 508.39,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312697
+          ],
+          "distanciaMaxEjeM": 2.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 516.89,
+          "hasta": 626.39,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312403,
+            300230312687,
+            300230312688,
+            300230312699,
+            300300312698
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 530.4,
+          "hasta": 576.89,
+          "pkDesde": 586,
+          "pkHasta": 587,
+          "ejesIGN": [
+            300230312403,
+            300230312687,
+            300230312688,
+            300230312699,
+            300300312698
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332996 y VIAL_PK300230332995, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 576.89,
+          "hasta": 624.4,
+          "pkDesde": 587,
+          "pkHasta": 588,
+          "ejesIGN": [
+            300230312403,
+            300230312687,
+            300230312688,
+            300230312699,
+            300300312698
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300230332995 y VIAL_PK300230332993, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 630.89,
+          "hasta": 656.39,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312685,
+            300230312686
+          ],
+          "distanciaMaxEjeM": 1.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 660.9,
+          "hasta": 767.9,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312684
+          ],
+          "distanciaMaxEjeM": 2.6,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 671.9,
+          "hasta": 719.4,
+          "pkDesde": 589,
+          "pkHasta": 590,
+          "ejesIGN": [
+            300230312684
+          ],
+          "distanciaMaxEjeM": 2.6,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300230332990 y VIAL_PK300230332987, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 719.4,
+          "hasta": 764.9,
+          "pkDesde": 590,
+          "pkHasta": 591,
+          "ejesIGN": [
+            300230312684
+          ],
+          "distanciaMaxEjeM": 2.6,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300230332987 y VIAL_PK300230332985, con eje cotejado entre ambos."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX030016": {
+      "etiqueta": "Carretera sin identificar · sin PK acreditado · 17/11 · Cap. 03",
+      "carreteras": [],
+      "referencias": [],
+      "tramos": [],
+      "cobertura": "Los 23 fotogramas recuperados carecen de GPS y de hito legible."
+    },
+    "GX040016": {
+      "etiqueta": "A-7 (hitos PK 580 y 590) / A-30 (hitos PK 141 y 144) · 17/11 · Cap. 04",
+      "carreteras": [
+        "A-7",
+        "A-30"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-7",
+          "pk": 590,
+          "t": 23.52,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332986",
+          "distanciaM": 3.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332986. Distancia en planta 3.1 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 589,
+          "t": 71.02,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332989",
+          "distanciaM": 4.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332989. Distancia en planta 4.8 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 588,
+          "t": 115.52,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332992",
+          "distanciaM": 1.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332992. Distancia en planta 1.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 587,
+          "t": 159.52,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300230332994",
+          "distanciaM": 4.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300230332994. Distancia en planta 4.1 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 586,
+          "t": 205.52,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332210",
+          "distanciaM": 4.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332210. Distancia en planta 4.0 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 585,
+          "t": 252.02,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332211",
+          "distanciaM": 3.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332211. Distancia en planta 3.5 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 584,
+          "t": 299.53,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300345931",
+          "distanciaM": 2.3,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300345931. Distancia en planta 2.3 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 583,
+          "t": 346.03,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332213",
+          "distanciaM": 2.3,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332213. Distancia en planta 2.3 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 582,
+          "t": 392.53,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332214",
+          "distanciaM": 2.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332214. Distancia en planta 2.1 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 581,
+          "t": 438.52,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332243",
+          "distanciaM": 4.7,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332243. Distancia en planta 4.7 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 580,
+          "t": 484.53,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050332244",
+          "distanciaM": 5.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050332244. Distancia en planta 5.1 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 141,
+          "t": 611.03,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323520",
+          "distanciaM": 5.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323520. Distancia en planta 5.5 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 142,
+          "t": 659.03,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323512",
+          "distanciaM": 4.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323512. Distancia en planta 4.5 m."
+        },
+        {
+          "carretera": "A-30",
+          "pk": 144,
+          "t": 755.54,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332414",
+          "distanciaM": 4.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332414. Distancia en planta 4.6 m."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "A-7",
+          "desde": 0.52,
+          "hasta": 27.52,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312464
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 31.02,
+          "hasta": 80.52,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312465,
+            300230312466
+          ],
+          "distanciaMaxEjeM": 1.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 86.53,
+          "hasta": 106.02,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312467
+          ],
+          "distanciaMaxEjeM": 1.9,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 108.52,
+          "hasta": 164.52,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230312468
+          ],
+          "distanciaMaxEjeM": 1.9,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 115.52,
+          "hasta": 159.52,
+          "pkDesde": 588,
+          "pkHasta": 587,
+          "ejesIGN": [
+            300230312468
+          ],
+          "distanciaMaxEjeM": 1.9,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300230332992 y VIAL_PK300230332994, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 173.02,
+          "hasta": 219.02,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300230311414,
+            300230312469,
+            300230312470,
+            300230312475,
+            300300312474
+          ],
+          "distanciaMaxEjeM": 1.9,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 227.52,
+          "hasta": 248.02,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312473
+          ],
+          "distanciaMaxEjeM": 1.6,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 250.52,
+          "hasta": 266.52,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312472
+          ],
+          "distanciaMaxEjeM": 1.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 272.53,
+          "hasta": 377.02,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300311413,
+            300300312471,
+            300300312529
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 299.53,
+          "hasta": 346.03,
+          "pkDesde": 584,
+          "pkHasta": 583,
+          "ejesIGN": [
+            300300311413,
+            300300312471,
+            300300312529
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300345931 y VIAL_PK300300332213, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 385.02,
+          "hasta": 416.53,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312528
+          ],
+          "distanciaMaxEjeM": 3.0,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 429.02,
+          "hasta": 520.03,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050312527,
+            300300312526
+          ],
+          "distanciaMaxEjeM": 5.0,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 438.52,
+          "hasta": 484.53,
+          "pkDesde": 581,
+          "pkHasta": 580,
+          "ejesIGN": [
+            300050312527,
+            300300312526
+          ],
+          "distanciaMaxEjeM": 5.0,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332243 y VIAL_PK300050332244, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 583.53,
+          "hasta": 596.53,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050297459
+          ],
+          "distanciaMaxEjeM": 2.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 600.03,
+          "hasta": 640.03,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050297460
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 650.53,
+          "hasta": 673.02,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050296373,
+            300050296376,
+            300050297462,
+            300050299143,
+            300300296368
+          ],
+          "distanciaMaxEjeM": 8.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 727.52,
+          "hasta": 743.53,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050299146,
+            300300299145
+          ],
+          "distanciaMaxEjeM": 9.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 746.53,
+          "hasta": 767.53,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050296375,
+            300050296378,
+            300050299141,
+            300050299144
+          ],
+          "distanciaMaxEjeM": 2.4,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX050016": {
+      "etiqueta": "A-30 (hito PK 145) / MU-30 (hitos PK 1 y 4) / MU-33 (hitos PK 7 y 9) · 17/11 · Cap. 05",
+      "carreteras": [
+        "A-30",
+        "MU-30",
+        "MU-33"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-30",
+          "pk": 145,
+          "t": 33.54,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300050323513",
+          "distanciaM": 4.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300050323513. Distancia en planta 4.2 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 1,
+          "t": 123.04,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332409",
+          "distanciaM": 2.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332409. Distancia en planta 2.0 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 2,
+          "t": 168.54,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332410",
+          "distanciaM": 2.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332410. Distancia en planta 2.2 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 3,
+          "t": 226.04,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332411",
+          "distanciaM": 1.1,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332411. Distancia en planta 1.1 m."
+        },
+        {
+          "carretera": "MU-30",
+          "pk": 4,
+          "t": 445.54,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332412",
+          "distanciaM": 3.0,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332412. Distancia en planta 3.0 m."
+        },
+        {
+          "carretera": "MU-33",
+          "pk": 9,
+          "t": 491.85,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332432",
+          "distanciaM": 13.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332432. Distancia en planta 13.6 m."
+        },
+        {
+          "carretera": "MU-33",
+          "pk": 8,
+          "t": 536.85,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332431",
+          "distanciaM": 5.7,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332431. Distancia en planta 5.7 m."
+        },
+        {
+          "carretera": "MU-33",
+          "pk": 7,
+          "t": 587.85,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300332430",
+          "distanciaM": 6.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300332430. Distancia en planta 6.6 m."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "A-30",
+          "desde": 0.54,
+          "hasta": 13.54,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050299151
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-30",
+          "desde": 16.54,
+          "hasta": 62.04,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300050299150
+          ],
+          "distanciaMaxEjeM": 3.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 65.03,
+          "hasta": 98.04,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296374,
+            300300296377,
+            300300299142,
+            300300299147,
+            300300299148,
+            300300310168
+          ],
+          "distanciaMaxEjeM": 2.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 100.54,
+          "hasta": 134.54,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300310169
+          ],
+          "distanciaMaxEjeM": 3.2,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 140.04,
+          "hasta": 169.04,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296929,
+            300300296930,
+            300300299834,
+            300300299835,
+            300300310170
+          ],
+          "distanciaMaxEjeM": 2.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 173.04,
+          "hasta": 261.53,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300299833
+          ],
+          "distanciaMaxEjeM": 2.6,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-30",
+          "desde": 352.55,
+          "hasta": 450.55,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300299833
+          ],
+          "distanciaMaxEjeM": 3.6,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-33",
+          "desde": 491.85,
+          "hasta": 587.85,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296050,
+            300300305380
+          ],
+          "distanciaMaxEjeM": 7.3,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "MU-33",
+          "desde": 491.85,
+          "hasta": 536.85,
+          "pkDesde": 9,
+          "pkHasta": 8,
+          "ejesIGN": [
+            300300296050,
+            300300305380
+          ],
+          "distanciaMaxEjeM": 7.3,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332432 y VIAL_PK300300332431, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "MU-33",
+          "desde": 536.85,
+          "hasta": 587.85,
+          "pkDesde": 8,
+          "pkHasta": 7,
+          "ejesIGN": [
+            300300296050,
+            300300305380
+          ],
+          "distanciaMaxEjeM": 7.3,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300332431 y VIAL_PK300300332430, con eje cotejado entre ambos."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX060016": {
+      "etiqueta": "Acceso al recinto · sin PK acreditado · 17/11 · Cap. 06",
+      "carreteras": [],
+      "referencias": [],
+      "tramos": [],
+      "cobertura": "Tramo final de acceso al recinto por un vial paralelo a la MU-33. A 156,95 s la traza pasa a menos de 3 m de la posición de la foto de GX010018 a 48 s, donde se ve la separación entre calzadas. Sin código ni PK acreditados para el vial de acceso."
+    },
+    "GX010018": {
+      "etiqueta": "MU-33 · sin PK acreditado · 19/11 · Cap. 01",
+      "carreteras": [
+        "MU-33"
+      ],
+      "referencias": [
+        {
+          "carretera": "MU-33",
+          "pk": null,
+          "t": 576,
+          "tipo": "via_en_fotograma",
+          "fotograma": 14400,
+          "ejeIGN": 300300297321,
+          "distanciaEjeM": 2.2,
+          "evidencia": "Fotograma 14400 del capítulo. Calzada de varios carriles, paso elevado, mediana y barrera. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300297321."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "MU-33",
+          "desde": 412.64,
+          "hasta": 420.65,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300296103,
+            300300300365
+          ],
+          "distanciaMaxEjeM": 5.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX020018": {
+      "etiqueta": "A-7 (hitos PK 560 y 567) · 19/11 · Cap. 02",
+      "carreteras": [
+        "A-7"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-7",
+          "pk": 567,
+          "t": 49.56,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300346144",
+          "distanciaM": 4.7,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300346144. Distancia en planta 4.7 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 566,
+          "t": 96.06,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300333277",
+          "distanciaM": 3.4,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300333277. Distancia en planta 3.4 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 565,
+          "t": 142.06,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300336117",
+          "distanciaM": 0.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300336117. Distancia en planta 0.6 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 564,
+          "t": 185.56,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300336127",
+          "distanciaM": 4.9,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300336127. Distancia en planta 4.9 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 192,
+          "tipo": "via_en_fotograma",
+          "fotograma": 4800,
+          "ejeIGN": 300300312646,
+          "distanciaEjeM": 2.1,
+          "evidencia": "Fotograma 4800 del capítulo. Carriles con flecha de frente o derecha y línea discontinua ancha. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300312646."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 563,
+          "t": 229.56,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300330931",
+          "distanciaM": 5.4,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300330931. Distancia en planta 5.4 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 562,
+          "t": 275.56,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300330934",
+          "distanciaM": 3.3,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300330934. Distancia en planta 3.3 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 561,
+          "t": 318.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300330902",
+          "distanciaM": 5.3,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300330902. Distancia en planta 5.3 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 560,
+          "t": 361.56,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK300300330906",
+          "distanciaM": 4.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK300300330906. Distancia en planta 4.8 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 576,
+          "tipo": "via_en_fotograma",
+          "fotograma": 14400,
+          "ejeIGN": 309010312580,
+          "distanciaEjeM": 0.7,
+          "evidencia": "Fotograma 14400 del capítulo. Dos carriles con arcén y barrera. Rumbo y fijaciones de cámara coincidentes con el eje IGN 309010312580."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "A-7",
+          "desde": 3.06,
+          "hasta": 18.56,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312400,
+            300300312490,
+            300300312493
+          ],
+          "distanciaMaxEjeM": 1.2,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 34.06,
+          "hasta": 44.06,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312495
+          ],
+          "distanciaMaxEjeM": 2.2,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 45.57,
+          "hasta": 63.06,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312398,
+            300300312496,
+            300300312567,
+            300300312568
+          ],
+          "distanciaMaxEjeM": 2.5,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 74.06,
+          "hasta": 193.56,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312443,
+            300300312566,
+            300300312646
+          ],
+          "distanciaMaxEjeM": 5.1,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 96.06,
+          "hasta": 142.06,
+          "pkDesde": 566,
+          "pkHasta": 565,
+          "ejesIGN": [
+            300300312443,
+            300300312566,
+            300300312646
+          ],
+          "distanciaMaxEjeM": 5.1,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300333277 y VIAL_PK300300336117, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 142.06,
+          "hasta": 185.56,
+          "pkDesde": 565,
+          "pkHasta": 564,
+          "ejesIGN": [
+            300300312443,
+            300300312566,
+            300300312646
+          ],
+          "distanciaMaxEjeM": 5.1,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300336117 y VIAL_PK300300336127, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 197.56,
+          "hasta": 221.06,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312647
+          ],
+          "distanciaMaxEjeM": 1.9,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 223.57,
+          "hasta": 378.56,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            300300312442,
+            300300312444,
+            300300312534,
+            300300312648,
+            300300312649
+          ],
+          "distanciaMaxEjeM": 4.8,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 229.56,
+          "hasta": 275.56,
+          "pkDesde": 563,
+          "pkHasta": 562,
+          "ejesIGN": [
+            300300312442,
+            300300312444,
+            300300312534,
+            300300312648,
+            300300312649
+          ],
+          "distanciaMaxEjeM": 4.8,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300330931 y VIAL_PK300300330934, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 275.56,
+          "hasta": 318.07,
+          "pkDesde": 562,
+          "pkHasta": 561,
+          "ejesIGN": [
+            300300312442,
+            300300312444,
+            300300312534,
+            300300312648,
+            300300312649
+          ],
+          "distanciaMaxEjeM": 4.8,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300330934 y VIAL_PK300300330902, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 318.07,
+          "hasta": 361.56,
+          "pkDesde": 561,
+          "pkHasta": 560,
+          "ejesIGN": [
+            300300312442,
+            300300312444,
+            300300312534,
+            300300312648,
+            300300312649
+          ],
+          "distanciaMaxEjeM": 4.8,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK300300330902 y VIAL_PK300300330906, con eje cotejado entre ambos."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX030018": {
+      "etiqueta": "A-7 (hitos PK 546 y 550) · 19/11 · Cap. 03",
+      "carreteras": [
+        "A-7"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-7",
+          "pk": 550,
+          "t": 39.57,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019390",
+          "distanciaM": 10.2,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019390. Distancia en planta 10.2 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 549,
+          "t": 80.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019379",
+          "distanciaM": 12.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019379. Distancia en planta 12.5 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 548,
+          "t": 122.57,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019397",
+          "distanciaM": 12.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019397. Distancia en planta 12.8 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 547,
+          "t": 163.07,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019393",
+          "distanciaM": 12.5,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019393. Distancia en planta 12.5 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 192,
+          "tipo": "via_en_fotograma",
+          "fotograma": 4800,
+          "ejeIGN": 30990124726,
+          "distanciaEjeM": 0.4,
+          "evidencia": "Fotograma 4800 del capítulo. Dos carriles con barreras laterales. Rumbo y fijaciones de cámara coincidentes con el eje IGN 30990124726."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 546,
+          "t": 204.08,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019396",
+          "distanciaM": 12.9,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019396. Distancia en planta 12.9 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 546,
+          "t": 362.08,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019396",
+          "distanciaM": 4.6,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019396. Distancia en planta 4.6 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 384,
+          "tipo": "via_en_fotograma",
+          "fotograma": 9600,
+          "ejeIGN": 30990123987,
+          "distanciaEjeM": 1.3,
+          "evidencia": "Fotograma 9600 del capítulo. Recta con dos carriles entre laderas. Rumbo y fijaciones de cámara coincidentes con el eje IGN 30990123987."
+        },
+        {
+          "carretera": "A-7",
+          "pk": 547,
+          "t": 402.59,
+          "tipo": "paso_cartografico",
+          "hitoIGN": "VIAL_PK30990019393",
+          "distanciaM": 3.8,
+          "evidencia": "GPS de cámara junto al hito IGN VIAL_PK30990019393. Distancia en planta 3.8 m."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 576,
+          "tipo": "via_en_fotograma",
+          "fotograma": 14400,
+          "ejeIGN": 30990124267,
+          "distanciaEjeM": 1.0,
+          "evidencia": "Fotograma 14400 del capítulo. Dos carriles y barreras junto a cultivos. Rumbo y fijaciones de cámara coincidentes con el eje IGN 30990124267."
+        }
+      ],
+      "tramos": [
+        {
+          "carretera": "A-7",
+          "desde": 0.57,
+          "hasta": 211.58,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            30990121168,
+            30990124726,
+            30990130311
+          ],
+          "distanciaMaxEjeM": 4.7,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 39.57,
+          "hasta": 80.07,
+          "pkDesde": 550,
+          "pkHasta": 549,
+          "ejesIGN": [
+            30990121168,
+            30990124726,
+            30990130311
+          ],
+          "distanciaMaxEjeM": 4.7,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK30990019390 y VIAL_PK30990019379, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 80.07,
+          "hasta": 122.57,
+          "pkDesde": 549,
+          "pkHasta": 548,
+          "ejesIGN": [
+            30990121168,
+            30990124726,
+            30990130311
+          ],
+          "distanciaMaxEjeM": 4.7,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK30990019379 y VIAL_PK30990019397, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 122.57,
+          "hasta": 163.07,
+          "pkDesde": 548,
+          "pkHasta": 547,
+          "ejesIGN": [
+            30990121168,
+            30990124726,
+            30990130311
+          ],
+          "distanciaMaxEjeM": 4.7,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK30990019397 y VIAL_PK30990019393, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 163.07,
+          "hasta": 204.08,
+          "pkDesde": 547,
+          "pkHasta": 546,
+          "ejesIGN": [
+            30990121168,
+            30990124726,
+            30990130311
+          ],
+          "distanciaMaxEjeM": 4.7,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK30990019393 y VIAL_PK30990019396, con eje cotejado entre ambos."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 352.58,
+          "hasta": 420.59,
+          "pkDesde": null,
+          "pkHasta": null,
+          "ejesIGN": [
+            30990123987
+          ],
+          "distanciaMaxEjeM": 2.0,
+          "evidencia": "Traza GPS continua con rumbo y posición concordantes con el eje IGN."
+        },
+        {
+          "carretera": "A-7",
+          "desde": 362.08,
+          "hasta": 402.59,
+          "pkDesde": 546,
+          "pkHasta": 547,
+          "ejesIGN": [
+            30990123987
+          ],
+          "distanciaMaxEjeM": 2.0,
+          "evidencia": "Pasos GPS junto a los hitos IGN VIAL_PK30990019396 y VIAL_PK30990019393, con eje cotejado entre ambos."
+        }
+      ],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX040018": {
+      "etiqueta": "A-7 (3 fotos) · sin PK acreditado · 19/11 · Cap. 04",
+      "carreteras": [
+        "A-7"
+      ],
+      "referencias": [
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 192,
+          "tipo": "via_en_fotograma",
+          "fotograma": 4800,
+          "ejeIGN": 300300312565,
+          "distanciaEjeM": 0.3,
+          "evidencia": "Fotograma 4800 del capítulo. Calzada entre desmontes con barreras y camión adelantando. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300312565."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 384,
+          "tipo": "via_en_fotograma",
+          "fotograma": 9600,
+          "ejeIGN": 300300312454,
+          "distanciaEjeM": 0.4,
+          "evidencia": "Fotograma 9600 del capítulo. Calzada de varios carriles con cebreado junto al arcén. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300312454."
+        },
+        {
+          "carretera": "A-7",
+          "pk": null,
+          "t": 480,
+          "tipo": "via_en_fotograma",
+          "fotograma": 12000,
+          "ejeIGN": 300300312659,
+          "distanciaEjeM": 2.4,
+          "evidencia": "Fotograma 12000 del capítulo. Dos carriles con barrera de mediana y desmonte. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300312659."
+        }
+      ],
+      "tramos": [],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    },
+    "GX050018": {
+      "etiqueta": "N-301 (foto a 138 s) · sin PK acreditado · 19/11 · Cap. 05",
+      "carreteras": [
+        "N-301"
+      ],
+      "referencias": [
+        {
+          "carretera": "N-301",
+          "pk": null,
+          "t": 138,
+          "tipo": "via_en_fotograma",
+          "fotograma": 3450,
+          "ejeIGN": 300300102750,
+          "distanciaEjeM": 1.2,
+          "evidencia": "Fotograma 3450 del capítulo. Aproximación a la glorieta, con señal circular azul y marca vial. Rumbo y fijaciones de cámara coincidentes con el eje IGN 300300102750."
+        }
+      ],
+      "tramos": [],
+      "cobertura": "Sólo los instantes y porciones indicados cuentan con contraste. Los demás quedan sin asignar."
+    }
+  }
+}

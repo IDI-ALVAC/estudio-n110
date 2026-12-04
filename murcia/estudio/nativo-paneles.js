@@ -164,7 +164,7 @@
         prepararCapas(s);prepararFotos(s);prepararInventario(s);
         s.revision=caja(el('study-review'),'murcia-revision-nativa');
         informe(s,tiempo);
-        s.catalogo=RevisionMurcia.abrir(s.revision,f,surface,tiempo,{alRecibir:(indices,doc,origenes)=>recibir(s,indices,doc,origenes)});
+        s.catalogo=RevisionMurcia.abrir(s.revision,f,surface,tiempo,{soloConsulta:true,alRecibir:(indices,doc,origenes)=>recibir(s,indices,doc,origenes)});
         try{await s.catalogo;}
         catch(e){if(actual===s)error.textContent='No se pudo consultar la visión de '+f.nombre+'. '+e.message;throw e;}
     }

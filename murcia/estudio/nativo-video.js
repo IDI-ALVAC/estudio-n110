@@ -8,6 +8,7 @@
     let ruta = '', pendiente = null, reproducirAlCargar = false, solicitud = 0, lista, iniciada=false;
     let clipActivo=null, sinImagen=false;
     const video = () => el('vp-video');
+    const identidad = f => f.anexo ? f.id : f.nombre;
     const modulos = () => [window.MurciaMapaNativo,window.MurciaPanelesNativos,window.MurciaVisionNativa];
 
     function mensaje(id,texto) {
@@ -76,6 +77,7 @@
         const v=video(), local=t-inicio;
         sinImagen=false;delete el('murcia-superficie').dataset.sinImagen;
         indiceFoto=-1;el('murcia-fotograma').value='';el('murcia-foto').hidden=true;v.hidden=false;
+        VIDEO.offset=inicio;
         pendiente=local>0 ? local+.002 : 0;
         reproducirAlCargar=play;
         v.preload='auto';
@@ -145,7 +147,9 @@
         window.MurciaAnexo?.cerrar();
         if(!ficha)return;
         ficha=null;
-        if(typeof VIDEO!=='undefined')VIDEO.currentName=null;
+        VIDEO.currentName=null;VIDEO.sourceSha=null;VIDEO.offset=0;VIDEO.duration=0;
+        VIDEO.loadGeneration=(VIDEO.loadGeneration||0)+1;
+        VIDEO.pendingMapSeek=null;invalidateVideoPresentedFrame();
         for(const m of modulos())m?.cerrar?.();
         window.MurciaAnalisis?.cerrar();
         const v=video();v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load();
@@ -159,44 +163,42 @@
         delete el('study-road-body').dataset.murciaListo;
     }
 
-    function capitulos(fecha,id) {
+    function capitulos(id) {
         const selector=el('media-video-select');
-        const grupos=new Map();
-        for(const f of catalogo){
-            if(!grupos.has(f.fecha)){
-                const grupo=document.createElement('optgroup');grupo.label=nombreSalida(f.fecha);
-                grupos.set(f.fecha,grupo);
-            }
-            grupos.get(f.fecha).append(new Option(f.anexo?f.nombre+' · '+f.sha256.slice(0,12):f.nombre,f.id));
-        }
-        selector.replaceChildren(...grupos.values());
-        selector.value=id || catalogo.find(f=>f.fecha===fecha)?.id || '';
-    }
-
-    function nombreSalida(d){
-        return d==='anexos'?'Archivos incorporados':
-            d==='2026-11-18'?'18/11/2026 · prueba de cámara':d.split('-').reverse().join('/');
-    }
-
-    function salidas() {
-        const fecha=el('murcia-salida'), anterior=fecha.value;
-        const dias=[...new Set(catalogo.map(f=>f.fecha))];
-        fecha.replaceChildren(...dias.map(d=>new Option(nombreSalida(d),d)));
-        if(dias.includes(anterior))fecha.value=anterior;
+        selector.replaceChildren(...catalogo.map(f=>{
+            const name=identidad(f),label=APP_STATE.studyVideos.get(name).label;
+            const opt=new Option(label,name);opt.dataset.capitulo=f.id;opt.title=label;
+            return opt;
+        }));
+        const f=catalogo.find(f=>f.id===id || identidad(f)===id);
+        selector.value=f?identidad(f):'';
+        selector.title=selector.selectedOptions[0]?.textContent || 'Carretera y puntos kilométricos';
     }
 
     async function leerCatalogo(){
-        const [res,anexos]=await Promise.all([fetch(urlFicha,{cache:'no-store'}),MurciaAnexo.listar()]);
-        if(!res.ok)throw Error('No se pudo abrir el catálogo de Murcia.');
-        catalogo=[...await res.json(),...anexos];
-        salidas();
+        const [res,lista,anexos]=await Promise.all([fetch(urlFicha,{cache:'no-store'}),
+            fetchJson('/api/study-videos?summary=1'),MurciaAnexo.listar()]);
+        if(!res.ok || !Array.isArray(lista.videos))throw Error('No se pudo abrir el catálogo de carreteras de Murcia.');
+        const porId=new Map((await res.json()).map(f=>[f.id,f]));
+        APP_STATE.studyVideos=new Map();
+        catalogo=lista.videos.map(item=>{
+            const f=porId.get(item.capitulo);
+            if(!f || f.nombre!==item.name || !item.label)throw Error('Identidad del recorrido sin cotejar.');
+            APP_STATE.studyVideos.set(item.name,item);return f;
+        });
+        for(const f of anexos)registrarAnexo(f);
+    }
+
+    function registrarAnexo(f){
+        const i=catalogo.findIndex(v=>v.id===f.id);
+        if(i<0)catalogo.push(f);else catalogo[i]=f;
+        APP_STATE.studyVideos.set(f.id,{name:f.id,capitulo:f.id,label:f.nombre+' · '+f.sha256.slice(0,12),
+            sha256:f.sha256,apto_estudio:true});
     }
 
     function incorporar(f){
-        const i=catalogo.findIndex(v=>v.id===f.id);
-        if(i<0)catalogo.push(f);else catalogo[i]=f;
-        salidas();
-        capitulos(el('murcia-salida').value,el('media-video-select').value);
+        registrarAnexo(f);
+        capitulos(el('media-video-select').value);
     }
 
     function estadoRecorrido(f){
@@ -226,7 +228,13 @@
         const elegida=catalogo.find(f=>f.id===id || f.nombre===id);
         if(!elegida)return false;
         cerrar();ficha=elegida;const gen=solicitud;
-        el('murcia-salida').value=ficha.fecha;capitulos(ficha.fecha,ficha.id);
+        const selectorCap=el('media-video-select');
+        selectorCap.value=identidad(ficha);
+        selectorCap.title=selectorCap.selectedOptions[0]?.textContent||ficha.nombre;
+        setStudyVideoName(identidad(ficha));
+        VIDEO.sourceSha=ficha.sha256||null;VIDEO.duration=ficha.duracionOriginal;
+        VIDEO.offset=ficha.inicio;
+        document.dispatchEvent(new CustomEvent('study-video-changed',{detail:{video:identidad(ficha),rotulo:selectorCap.title}}));
         const selector=el('murcia-fotograma');
         el('murcia-foto-fila').firstChild.textContent=ficha.anexo?'Imagen del archivo':'Fotogramas revisados';
         selector.replaceChildren(new Option(ficha.video?'Vídeo del capítulo':'Selecciona una foto',''),
@@ -238,8 +246,6 @@
         selectorTramos.replaceChildren(new Option('Selecciona un tramo',''),...clips.map((p,i)=>
             new Option(fmt(p.inicio)+' – '+fmt(p.fin)+' s',String(i))));
         const v=video();
-        if(typeof VIDEO!=='undefined')VIDEO.currentName=!elegida.anexo && elegida.video && !elegida.porSegmentos ?
-            decodeURIComponent(elegida.video.split('/').pop()) : null;
         reloj=ficha.inicio;base=ficha.inicio;v.preload=ficha.porSegmentos?'none':'metadata';
         if(clips.length){
             clipActivo=clips[0];base=reloj=clipActivo.inicio;ruta=clipActivo.url;v.src=ruta;v.preload='metadata';v.hidden=false;
@@ -250,7 +256,8 @@
             v.hidden=false;
         }else if(ficha.fotos.length)modoFoto(0);
         el('study-show-video').hidden=false;mostrar(false);
-        mensaje('vp-title',ficha.nombre);mensaje('study-readiness','');estadoRecorrido(ficha);
+        mensaje('vp-title',selectorCap.title);document.title=selectorCap.title+' · Murcia';
+        mensaje('study-readiness','');estadoRecorrido(ficha);
         mensaje('vp-seek-feedback','');mensaje('vp-pk-feedback','');
         try {
             await Promise.all([window.MurciaMapaNativo?.abrir?.(elegida),elegida.anexo?
@@ -279,7 +286,8 @@
     function montar() {
         if(iniciada)return;
         iniciada=true;
-        const cap=el('media-video-select'),fecha=document.createElement('select');
+        const cap=el('media-video-select');
+        cap.setAttribute('aria-label','Carretera y puntos kilométricos');
         const detalle=document.createElement('details'),resumen=document.createElement('summary'),alcance=document.createElement('p');
         const ventana=document.createElement('dialog'),titulo=document.createElement('strong'),cerrarDatos=document.createElement('button');
         ventana.id='murcia-herramientas-capitulo';ventana.setAttribute('aria-labelledby','murcia-titulo-datos');
@@ -290,7 +298,6 @@
         detalle.append(resumen,alcance);ventana.append(cabecera,detalle);document.body.append(ventana);
         ventana.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();ventana.close();}});
         const gps=document.createElement('span');gps.id='murcia-estado-gps';el('video-status').replaceChildren(gps);
-        fecha.id='murcia-salida';rotulo('Ir a la salida',fecha,alcance);
         const fotos=document.createElement('select');fotos.id='murcia-fotograma';
         const linea=rotulo('Fotogramas revisados',fotos,alcance);
         linea.id='murcia-foto-fila';linea.hidden=true;
@@ -385,16 +392,17 @@
         cap.parentElement.querySelector('button').onclick=async()=>{
             try{
                 await leerCatalogo();
-                capitulos(fecha.value,cap.value);
+                capitulos(cap.value);
                 mensaje('study-readiness',ficha?.alcance || 'Catálogo de Murcia actualizado.');
             }catch(error){mensaje('study-readiness',error.message);}
         };
-        fecha.addEventListener('change',()=>{cerrar();capitulos(fecha.value);mensaje('study-readiness','Selecciona el capítulo y pulsa Cargar.');});
-        cap.addEventListener('change',()=>{
-            if(ficha && ficha.id!==cap.value)cerrar();
-            const elegida=catalogo.find(f=>f.id===cap.value);
-            if(elegida)fecha.value=elegida.fecha;
-            mensaje('study-readiness','Pulsa Cargar para abrir el capítulo seleccionado.');
+        cap.addEventListener('change',async()=>{
+            const clave=cap.value;
+            if(!clave || !await abrir(clave) || cap.value!==clave)return;
+            const url=new URL(location.href);url.searchParams.set('video',clave);
+            history.replaceState(null,'',url);
+            if(ficha.video && !sinImagen && indiceFoto<0)saltar(clipActivo?.inicio??ficha.inicio);
+            mostrar(true);
         });
         fotos.addEventListener('change',()=>{
             if(!ficha)return;
@@ -433,6 +441,7 @@
             if(i>=0){modoFoto(i);mostrar(true);}
         });
         v.addEventListener('loadedmetadata',aplicarPendiente);
+        v.addEventListener('loadedmetadata',()=>{if(ficha && validaFuente())VIDEO.duration=ficha.duracionOriginal;});
         const finImagen=()=>clipActivo?Math.max(clipActivo.inicio,clipActivo.fin-1/(clipActivo.fps||ficha.fps)):ficha.fin-1/ficha.fps;
         const sincronizar=()=>{
             if(validaFuente() && indiceFoto<0 && !v.seeking && pendiente===null && v.readyState>=2)
@@ -466,23 +475,26 @@
         await leerCatalogo();
         const buscado=new URLSearchParams(location.search).get('video') || 'GX010016.MP4';
         const inicial=catalogo.find(f=>f.nombre===buscado || f.id===buscado || f.video==='/media/videos/'+buscado)||catalogo[0];
-        const fecha=el('murcia-salida');
-        fecha.value=inicial.fecha;capitulos(inicial.fecha,inicial.id);
+        capitulos(inicial.id);
         document.querySelector('.stab[data-tab="video"]')?.click();
-        if(new URLSearchParams(location.search).get('abrir_estudio')==='1')await abrir(inicial.id);
+        await abrir(inicial.id);
         return catalogo;
     }
     // initVideoModule conserva la ventana, sus herramientas y el mapa nativos.
     // Al llegar DOMContentLoaded debe cargar la lista de Murcia en esa misma ventana.
     window.loadMediaVideos=()=>lista || (lista=preparar().catch(e=>{lista=null;mensaje('study-readiness',e.message);throw e;}));
-    window.loadSelectedStudyVideo=()=>abrir(el('media-video-select').value);
+    window.loadSelectedStudyVideo=()=>{
+        const value=el('media-video-select').value;
+        if(ficha && identidad(ficha)===value)return;
+        return abrir(value);
+    };
     window.toggleStudyVideo=visible=>mostrar(typeof visible==='boolean'?visible:el('video-player').style.display==='none');
     const cerrarVideoNativo=window.closeVideoPlayer;
     window.closeVideoPlayer=(...args)=>{
         cerrar();
         const capitulos=el('media-video-select');
         if(capitulos)capitulos.selectedIndex=-1;
-        mensaje('study-readiness','Selecciona un capítulo y pulsa Cargar.');
+        mensaje('study-readiness','Selecciona una carretera del recorrido.');
         return cerrarVideoNativo?.(...args);
     };
     const sincronizarNativo=window.syncVideoFrame;

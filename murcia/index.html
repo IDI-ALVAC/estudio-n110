@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" data-edicion="pages">
 <head><base href="./">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.ign.es https://tile.openstreetmap.org https://*.tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; frame-src 'self' blob:; base-uri 'self'">
 <script src="cliente-pages.js"></script>
 <script src="cliente-datos.js"></script>
 <script src="rutas-murcia.js"></script>
@@ -1596,7 +1597,6 @@
 <link rel="stylesheet" href="estudio/informe.css">
 <link rel="stylesheet" href="estudio/nativo-mapa.css">
 <link rel="stylesheet" href="estudio/nativo-video.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 </head>
 <body>
 <div id="shell">
@@ -2324,9 +2324,7 @@
                     <div class="estudio-sec">
                         <button type="button" id="study-compare-views" class="f-btn" onclick="abrirComparacionVistas()">Comparar vistas</button>
                         <button type="button" id="study-order-views" class="f-btn secondary" onclick="ordenarVentanasEstudio()" title="Volver a colocar las ventanas abiertas en la cuadrícula">Ordenar ventanas</button>
-                        <details><summary>Nube de puntos</summary>
-                        <button id="btn-open-nube" class="f-btn" onclick="openNubeExistente()" disabled>Abrir nube de puntos</button>
-                        <p id="study-cloud-clock" class="sec-hint"></p>
+                        <details id="murcia-gemelo-grupo"><summary>Gemelo digital</summary>
                         <button id="btn-station-map" class="f-btn secondary" onclick="openStudyStationMap()" disabled>Parámetros en el mapa</button>
                         <button id="study-measure-frame" class="f-btn secondary" onclick="abrirMedicionFotograma()"><i class="fa-solid fa-ruler"></i> Medir sobre fotograma</button>
                         <div id="study-station-map" class="sec-hint" role="region" aria-label="Consulta de estaciones"></div>
@@ -2342,10 +2340,6 @@
                         </details>
                         <details><summary>PNOA</summary>
                         <button id="btn-pnoa-reference" class="f-btn secondary" onclick="openPnoaReference()">Abrir terreno PNOA</button>
-                        </details>
-                        <details><summary>Simulación 3D</summary>
-                        <button id="btn-study-unreal" class="f-btn secondary" onclick="openStudyUnreal()">Abrir simulación del recorrido</button>
-                        <p id="study-unreal-status" class="sec-hint" role="status"></p>
                         </details>
                     </div>
                 </div>
@@ -2661,7 +2655,6 @@
 <script src="contencion-balizamiento.js"></script>
 <script src="orden-mapa.js"></script>
 <script src="locucion.js?v=20261118-grabacion"></script>
-<script src="grabacion-locucion.js?v=20261118-grabacion"></script>
 <script src="medicion-fotograma.js?v=20261118-medicion"></script>
 <script src="informe-estado.js?v=20261127-informe"></script>
 <script src="study-analysis.js"></script>
@@ -2712,9 +2705,10 @@ if (window.pywebview?.api) mostrarDestinosDeEscritorio();
 <script src="gemelo-recorrido-ligero.js"></script>
 <script src="estudio/revision.js"></script>
 <script src="estudio/informe.js"></script>
+<script src="estudio/pnoa-recorrido.js"></script>
 <script src="estudio/nativo-recorrido.js"></script>
 <script src="estudio/nativo-mapa.js"></script>
-<script src="estudio/nativo-locucion.js"></script>
+
 <script src="estudio/nativo-paneles.js"></script>
 <script src="estudio/nativo-vision.js"></script>
 <script src="estudio/nativo-analisis.js"></script>

@@ -67,15 +67,16 @@ function actualizar(s,force=false){
     ajustarSuperposicion(s);const frame=asociar(s);
     if(frame===s.frame&&!force)return;
     s.frame=frame;
-    ui(s,'guardar').disabled=Boolean(s.draft&&s.draft.frame!==frame);
-    const box=ui(s,'lista');box.replaceChildren();
-    ui(s,'nuevo').disabled=frame===null||!s.listo;
-    ui(s,'ahora').textContent=frame===null?'A la espera de la imagen.':`Fotograma ${frame} · ${(frame/s.f.fps).toLocaleString('es-ES',{minimumFractionDigits:2})} s`;
     const fuentes=(s.fuentes.get(frame)||[]).map(r=>fuente(s,r));
     const guardadas=s.porFrame.get(frame)||[];
     const revisiones=new Map(guardadas.filter(e=>e.referencia).map(e=>[e.referencia,e]));
     const items=[...fuentes.map(e=>revisiones.get(e.id)||e),...guardadas.filter(e=>!e.referencia)];
     pintar(s,items);
+    if(s.nativos?.soloConsulta)return;
+    ui(s,'guardar').disabled=Boolean(s.draft&&s.draft.frame!==frame);
+    const box=ui(s,'lista');box.replaceChildren();
+    ui(s,'nuevo').disabled=frame===null||!s.listo;
+    ui(s,'ahora').textContent=frame===null?'A la espera de la imagen.':`Fotograma ${frame} · ${(frame/s.f.fps).toLocaleString('es-ES',{minimumFractionDigits:2})} s`;
     for(const e of items){
         const b=boton(e.descripcion,()=>editar(s,e));b.className=s.nativos?'rev-observacion f-btn secondary':'rev-observacion';
         const orig=e.referencia?fuentes.find(f=>f.id===e.referencia):e;
@@ -91,7 +92,22 @@ async function cargarMascaras(s){
     s.cargandoMascaras=true;
     try{const r=await fetch('/estudio-n110/murcia/estudio/revision-fuentes/'+encodeURIComponent(s.f.id)+'-mascaras.json',{signal:s.abort.signal});if(!r.ok)throw Error('No se pudieron cargar las máscaras de pintura.');s.mascaras=await r.json();actualizar(s,true)}catch(e){if(s===sesion)aviso(s,e.message)}finally{s.cargandoMascaras=false}
 }
-function recibir(s,doc){s.doc=doc;s.porFrame=new Map();for(const e of doc.etiquetas){if(!s.porFrame.has(e.frame))s.porFrame.set(e.frame,[]);s.porFrame.get(e.frame).push(e)}indice(s);const select=ui(s,'reabrir');select.replaceChildren(new Option('Ir a una etiqueta guardada…',''));for(const e of doc.etiquetas)select.add(new Option('f'+e.frame+' · '+e.grupo+' · '+e.descripcion,e.id));select.hidden=!doc.etiquetas.length;actualizar(s,true);s.nativos?.alRecibir?.(s.fuentes,s.doc,s.origenes);if(s.nativos)document.dispatchEvent(new CustomEvent('murcia-revision-cargada',{detail:s.f.id}))}
+function recibir(s,doc){
+    s.doc=doc;s.porFrame=new Map();
+    for(const e of doc.etiquetas){
+        if(!s.porFrame.has(e.frame))s.porFrame.set(e.frame,[]);
+        s.porFrame.get(e.frame).push(e);
+    }
+    indice(s);
+    const select=ui(s,'reabrir');
+    if(select){
+        select.replaceChildren(new Option('Ir a una etiqueta guardada…',''));
+        for(const e of doc.etiquetas)select.add(new Option('f'+e.frame+' · '+e.grupo+' · '+e.descripcion,e.id));
+        select.hidden=!doc.etiquetas.length;
+    }
+    actualizar(s,true);s.nativos?.alRecibir?.(s.fuentes,s.doc,s.origenes);
+    if(s.nativos)document.dispatchEvent(new CustomEvent('murcia-revision-cargada',{detail:s.f.id}));
+}
 function situar(){if(sesion)actualizar(sesion)}
 function saltar(s,frame){s.root.dispatchEvent(new CustomEvent('murcia-tiempo',{detail:frame/s.f.fps,bubbles:true}))}
 function mover(s,dir){const pos=s.frame??Math.round(s.getTime()*s.f.fps);const arr=dir>0?s.frames:s.frames.slice().reverse();const f=arr.find(x=>dir*(x-pos)>0);if(f!==undefined)saltar(s,f);else aviso(s,'Se ha alcanzado el extremo de las observaciones.')}
@@ -151,6 +167,9 @@ async function exportar(s){try{const res=await fetch(endpoint+'?video='+encodeUR
 async function abrir(root,f,surface,getTime,nativos=null){
     cerrar();if(!document.querySelector('link[data-murcia-revision]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/estudio-n110/murcia/estudio/revision.css';l.dataset.murciaRevision='1';document.head.append(l)}
     const s=sesion={root,f,surface,getTime,nativos,abort:new AbortController(),fuentes:new Map(),porFrame:new Map(),activos:new Set(),frames:[],doc:{version:0,etiquetas:[]},origenes:[],frame:null,listo:false};
+    if(nativos?.soloConsulta){
+        const estado=texto('p','');estado.dataset.rev='aviso';estado.setAttribute('role','status');root.replaceChildren(estado);
+    }else{
     root.innerHTML=`<div class="rev-capas" data-rev="capas"></div><p data-rev="ahora"></p><div class="rev-botones"><button data-rev="ant">Observación anterior</button><button data-rev="sig">Observación siguiente</button></div><div class="rev-lista" data-rev="lista"></div><div class="rev-botones"><button data-rev="nuevo" disabled>Nueva etiqueta</button><button data-rev="exportar">Exportar revisión JSON</button></div><select data-rev="reabrir" aria-label="Ir a una etiqueta guardada" hidden></select><fieldset data-rev="editor" hidden><legend data-rev="titulo"></legend><label>Categoría<select data-rev="grupo"></select></label><label>Descripción<textarea maxlength="1600" data-rev="descripcion" rows="3"></textarea></label><label>Decisión<select data-rev="estado"><option value="pendiente">Pendiente</option><option value="aceptada">Aceptada</option><option value="rechazada">Rechazada</option></select></label><small data-rev="caja"></small><div class="rev-botones"><button data-rev="dibujar">Dibujar recuadro</button><button data-rev="quitar">Quitar recuadro</button><button data-rev="guardar">Guardar etiqueta</button><button data-rev="cancelar">Cancelar</button><button data-rev="borrar">Eliminar etiqueta</button></div></fieldset><p role="status" data-rev="aviso"></p>`;
     for(const g of grupos){const label=texto('label','');const c=document.createElement('input');c.type='checkbox';c.onchange=()=>{if(c.checked)s.activos.add(g);else s.activos.delete(g);cargarMascaras(s);actualizar(s,true)};label.append(c,document.createTextNode(g));ui(s,'capas').append(label);ui(s,'grupo').add(new Option(g,g))}
     if(nativos){
@@ -158,12 +177,14 @@ async function abrir(root,f,surface,getTime,nativos=null){
         for(const button of root.querySelectorAll('button'))button.classList.add('f-btn','secondary');
         for(const input of root.querySelectorAll('select,textarea'))input.classList.add('f-input');
     }
-    s.overlay=document.createElement('div');s.overlay.className='rev-overlay';s.overlay.setAttribute('aria-hidden','true');if(getComputedStyle(surface).position==='static')surface.style.position='relative';surface.append(s.overlay);arrastre(s);
-    s.resize=new ResizeObserver(()=>ajustarSuperposicion(s,true));s.resize.observe(surface);
-    for(const medio of surface.querySelectorAll(':scope > img,:scope > video'))s.resize.observe(medio);
     ui(s,'reabrir').onchange=e=>{const target=s.doc.etiquetas.find(v=>v.id===e.target.value);if(target){saltar(s,target.frame);e.target.value=''}};
     const acciones={ant:()=>mover(s,-1),sig:()=>mover(s,1),nuevo:()=>editar(s),guardar:()=>guardar(s),cancelar:()=>cancelar(s),dibujar:()=>dibujar(s),quitar:()=>{s.draft.bbox=null;mostrarCaja(s)},borrar:()=>guardar(s,'eliminar'),exportar:()=>exportar(s)};
     for(const [key,fn] of Object.entries(acciones))ui(s,key).onclick=fn;
+    }
+    s.overlay=document.createElement('div');s.overlay.className='rev-overlay';s.overlay.setAttribute('aria-hidden','true');if(getComputedStyle(surface).position==='static')surface.style.position='relative';surface.append(s.overlay);
+    if(!nativos?.soloConsulta)arrastre(s);
+    s.resize=new ResizeObserver(()=>ajustarSuperposicion(s,true));s.resize.observe(surface);
+    for(const medio of surface.querySelectorAll(':scope > img,:scope > video'))s.resize.observe(medio);
     for(const event of ['load','seeked','loadeddata','emptied','seeking','error'])surface.addEventListener(event,()=>actualizar(s),{capture:true,signal:s.abort.signal});
     const get=async url=>{const resp=await fetch(url,{signal:s.abort.signal,cache:'no-store'});if(!resp.ok)throw Error('No se pudo cargar '+url);return resp.json()};
     try{const [src,doc,auth]=await Promise.all([get('/estudio-n110/murcia/estudio/revision-fuentes/'+encodeURIComponent(f.id)+'.json'),get(endpoint+'?video='+encodeURIComponent(f.id)),get('/api/session')]);if(s!==sesion)return;s.token=auth.token;

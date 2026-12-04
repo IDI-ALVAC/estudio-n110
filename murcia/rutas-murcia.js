@@ -8,7 +8,7 @@
     entrada.searchParams.set('abrir_estudio', '1');
     history.replaceState(null, '', entrada);
     window.MurciaPages = true;
-    let catalogo;
+    let catalogo, carreteras;
     window.fetch = async (recurso, opciones) => {
         const req = new Request(recurso, opciones);
         const url = new URL(req.url);
@@ -18,6 +18,18 @@
         if (!ruta.startsWith('/api/')) {
             if (req.method !== 'GET' && req.method !== 'HEAD') return json({error:'Sólo lectura.'},405);
             return archivo(new Request(new URL(ruta.slice(1)+url.search,base),req));
+        }
+        if (ruta === '/api/study-videos' && req.method === 'GET') {
+            const leer = async nombre => {
+                const r = await archivo(new URL(nombre, base));
+                if (!r.ok) throw Error('No se pudo leer '+nombre+' ('+r.status+').');
+                return r.json();
+            };
+            carreteras ??= Promise.all([leer('estudio/catalogo.json'),leer('estudio/mapa/selector-carreteras.json')])
+                .then(([fichas,indice]) => fichas.map(f => ({name:f.nombre,capitulo:f.id,
+                    label:indice.porId[f.id].etiqueta,apto_estudio:true,duration:f.duracionOriginal})))
+                .catch(e => {carreteras=null;throw e;});
+            return json({videos:await carreteras});
         }
         if (ruta === '/api/murcia/mapa-exportar' && req.method === 'POST') {
             const formato = url.searchParams.get('formato');
