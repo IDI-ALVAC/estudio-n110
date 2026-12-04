@@ -194,6 +194,7 @@
         return winner;
     }
     function mapClick(evt){
+        if(activeTool==='identify' && window.MurciaFichas?.identificar(evt.pixel))return;
         const ll=ol.proj.toLonLat(evt.coordinate);lastClickCoord=evt.coordinate;
         byId('gps-lon').value=ll[0].toFixed(6);byId('gps-lat').value=ll[1].toFixed(6);
         const gps=activeTool==='measureDist' && mode==='gps';
@@ -576,5 +577,6 @@
     window.fitTrack=fit;
     window.openPnoaReference=()=>window.MurciaRecorrido.abrirPNOA();
     document.addEventListener('DOMContentLoaded',setupUI);
-    window.MurciaMapaNativo={abrir,situar,cerrar,lectura,buscarPK,datosGemelo,verEstacion};
+    window.MurciaMapaNativo={abrir,situar,cerrar,lectura,buscarPK,datosGemelo,verEstacion,
+        posicionCamara:t=>sample(t)?.ll};
 })();

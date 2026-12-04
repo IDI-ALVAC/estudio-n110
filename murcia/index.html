@@ -2213,7 +2213,8 @@
                             <select id="inventario-muestra" class="f-input" onchange="mostrarMuestraInventario()"></select>
                             <p id="inventario-posicion" class="sec-hint"></p>
                             <button id="inventario-ir" type="button" class="f-btn secondary" onclick="irAMuestraInventario()">Ver en vídeo</button>
-                            <a id="inventario-foto" hidden target="_blank" rel="noopener">Abrir fotografía de contraste</a>
+                            <img id="murcia-inventario-imagen" alt="" hidden style="max-width:100%;max-height:42vh;object-fit:contain">
+                            <a id="inventario-foto" hidden target="_blank" rel="noopener">Ampliar fotografía de contraste</a>
                         </details>
                         <details id="study-mark-register" ontoggle="if(this.open) renderStudyMarkRegister()">
                             <summary>Inventario de marcas viales</summary>
@@ -2230,7 +2231,8 @@
                             <select class="f-input" id="study-mark-observation" onchange="renderStudyMarkDetail()"></select>
                             <p id="study-mark-detail" class="sec-hint"></p>
                             <button type="button" class="f-btn secondary" id="study-mark-seek" onclick="seekStudyMark()">Ver fotograma</button>
-                            <a id="study-mark-photo" hidden target="_blank" rel="noopener">Abrir fotografía de la marca</a>
+                            <img id="murcia-marca-imagen" alt="" hidden style="max-width:100%;max-height:42vh;object-fit:contain">
+                            <a id="study-mark-photo" hidden target="_blank" rel="noopener">Ampliar fotografía de la marca</a>
                             <button type="button" class="f-btn secondary" id="study-mark-excel" onclick="downloadStudyMarkRegister()">Descargar inventario de marcas en Excel</button>
                         </details>
                         <div id="vision-tracking-status" role="status" class="sec-hint" hidden></div>
@@ -2707,11 +2709,12 @@ if (window.pywebview?.api) mostrarDestinosDeEscritorio();
 <script src="estudio/informe.js"></script>
 <script src="estudio/pnoa-recorrido.js"></script>
 <script src="estudio/nativo-recorrido.js"></script>
-<script src="estudio/nativo-mapa.js"></script>
+<script src="estudio/nativo-mapa.js?v=fichas-20261204"></script>
 
-<script src="estudio/nativo-paneles.js"></script>
-<script src="estudio/nativo-vision.js"></script>
-<script src="estudio/nativo-analisis.js"></script>
+<script src="estudio/nativo-paneles.js?v=fotos-20261204"></script>
+<script src="estudio/fichas-camara.js?v=20261204"></script>
+<script src="estudio/nativo-vision.js?v=fichas-20261204"></script>
+<script src="estudio/nativo-analisis.js?v=fotos-20261204"></script>
 <script src="estudio/nativo-anexo.js"></script>
 <script src="estudio/nativo-video.js"></script>
 <script src="estudio/mapa/visibilidad-terreno.js"></script>

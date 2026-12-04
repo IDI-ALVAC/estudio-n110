@@ -23,6 +23,14 @@
         const panel=el(id);panel.hidden=false;panel.open=true;panel.scrollIntoView({block:'nearest'});
     }
     function fotoEn(s,frame){return s.f.fotos.find(p=>p.frame===frame)}
+    function fotografia(s,fila,imagen,enlace){
+        const img=el(imagen),a=el(enlace),p=fila && fotoEn(s,fila[1]);
+        img.hidden=a.hidden=!p;
+        if(!p){img.removeAttribute('src');a.removeAttribute('href');delete img.dataset.id;return;}
+        img.dataset.id=fila[0];img.alt=fila[3]+' · '+s.f.nombre+' · f'+fila[1];
+        if(img.getAttribute('src')!==p.url)img.src=p.url;
+        a.href=p.url;
+    }
     function prepararFotos(s){
         const select=el('study-review-point'),foto=el('study-review-img'),enlace=el('study-review-full');
         select.replaceChildren(...s.f.fotos.map((p,i)=>new Option(`${segundos(p.t)} s · f${p.frame}`,String(i))));
@@ -47,7 +55,7 @@
         const fila=s.inventario[Number(select.value)];if(!fila)return;
         el('inventario-ficha').textContent=fila[3];el('inventario-posicion').textContent=fila[4]?'Recuadro en el fotograma.':'Observación visual sin recuadro.';
         el('inventario-muestra').replaceChildren(new Option(`${segundos(fila[1]/s.f.fps)} s · f${fila[1]}`,String(fila[1])));
-        const foto=fotoEn(s,fila[1]);const a=el('inventario-foto');a.hidden=!foto;if(foto)a.href=foto.url;else a.removeAttribute('href');
+        fotografia(s,fila,'murcia-inventario-imagen','inventario-foto');
     }
     function prepararInventario(s){
         al(s,el('inventario-activo'),'change',()=>mostrarInventario(s));
@@ -66,7 +74,7 @@
     }
     function detalleMarca(s){const r=s.marcasVisibles?.find(x=>x[0]===el('study-mark-observation').value);
         el('study-mark-detail').textContent=r?`${r[3]} · ${segundos(r[1]/s.f.fps)} s`:'';el('study-mark-seek').disabled=!r;
-        const foto=r&&fotoEn(s,r[1]);el('study-mark-photo').hidden=!foto;if(foto)el('study-mark-photo').href=foto.url;
+        fotografia(s,r,'murcia-marca-imagen','study-mark-photo');
     }
     function recibir(s,indices,doc,origenes){
         InformeMurcia.revisar(doc);

@@ -12,7 +12,7 @@
     el('plugins-refresh').onclick=()=>window.loadPluginsTab();
     const paseo = el('photo-controls').querySelector('[onclick="playPhotoTour()"]');
     const comparar = el('study-compare-points');
-    let ficha, posiciones = [], puntosFoto, temporizador, indice = 0;
+    let ficha, posiciones = [], temporizador, indice = 0;
     const instantes = new Map();
 
     function parar() {
@@ -23,8 +23,7 @@
 
     function cerrar() {
         parar();
-        if (puntosFoto) map.removeLayer(puntosFoto);
-        puntosFoto = null;
+        window.MurciaFichas.mostrarFotos(ficha,[]);
         posiciones = [];
         ficha = null;
         instantes.clear();
@@ -44,18 +43,9 @@
     }
 
     function fotosEnMapa() {
-        if (!puntosFoto) {
-            const puntos = posiciones.map(p => new ol.Feature({
-                geometry:new ol.geom.Point(ol.proj.fromLonLat(p.ll)),
-                nombre:p.foto.leyenda, segundo:p.foto.t,
-                fuente:'Fotograma del capítulo y posición GPS de la cámara'
-            }));
-            puntosFoto = new ol.layer.Vector({source:new ol.source.Vector({features:puntos}),
-                style:new ol.style.Style({image:new ol.style.Circle({radius:5,
-                    fill:new ol.style.Fill({color:'#fff'}),stroke:new ol.style.Stroke({color:'#175a91',width:2})})})});
-            map.addLayer(puntosFoto);
-        }
-        map.getView().fit(puntosFoto.getSource().getExtent(), {padding:[40,45,50,45],maxZoom:17});
+        window.MurciaFichas.mostrarFotos(ficha,posiciones);
+        const extent=ol.extent.boundingExtent(posiciones.map(p=>ol.proj.fromLonLat(p.ll)));
+        map.getView().fit(extent,{padding:[40,45,50,45],maxZoom:17});
     }
 
     function prepararInstantes() {
@@ -129,7 +119,7 @@
         encuadrar.onclick = fotosEnMapa;
         const quitar = el('photo-controls').querySelector('[onclick="clearPhotos()"]');
         quitar.textContent = 'Quitar fotos del mapa';
-        quitar.onclick = () => { parar(); if (puntosFoto) map.removeLayer(puntosFoto); puntosFoto = null; };
+        quitar.onclick = () => { parar(); window.MurciaFichas.mostrarFotos(ficha,[]); };
         comparar.hidden = false;
         prepararInstantes();
         if (el('tab-plugins').classList.contains('active')) complementos();

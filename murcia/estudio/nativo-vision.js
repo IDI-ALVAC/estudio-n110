@@ -17,6 +17,7 @@
         if(!el('video-inventory').checked)el('video-inventory').click();
         s.seleccion=item;const p=foto(s,item.frame);
         if(p)evento('murcia-foto',{frame:p.frame,t:p.t,url:p.url});else evento('murcia-tiempo',item.frame/s.f.fps);
+        window.MurciaFichas.abrirFicha(s.f,item);
     }
     function registros(s){
         const raw=window.RevisionMurcia?.datos?.();if(!raw||raw.video!==s.f.id)return;
@@ -25,6 +26,9 @@
             const e=corregidas.get(r[0]);s.items.push({id:r[0],frame,g:e?grupos.indexOf(e.grupo):r[2],texto:e?.descripcion||r[3],origen:r[5]<2?'auto':'visual',procedencia:raw.origenes[r[5]],cotejo:r[6]||'',estado:e?.estado||'',caja:e?e.bbox:r[4]});
         }
         for(const e of raw.etiquetas)if(!e.referencia)s.items.push({id:e.id,frame:e.frame,g:grupos.indexOf(e.grupo),texto:e.descripcion,origen:'propia',procedencia:'Etiqueta propia',estado:e.estado,cotejo:'',caja:e.bbox});
+        for(const i of s.items)i.soporte=window.MurciaFichas.soporte(s.f,i);
+        s.items.sort((a,b)=>Number(a.soporte==='Sin imagen')-Number(b.soporte==='Sin imagen') || a.frame-b.frame);
+        window.MurciaFichas.cargar(s.f,s.items);
         const sen=s.items.filter(i=>i.g===1);s.senales=sen;
         const a=sen.filter(i=>i.origen==='auto').length,v=sen.filter(i=>i.origen==='visual').length;
         el('signs-provenance').textContent=`${v} observaciones del inventario visual · ${a} propuestas automáticas de Señalización. Un mismo objeto puede aparecer en varios fotogramas.`;
@@ -42,7 +46,7 @@
         const ant=boton('Anterior',()=>irPagina(start/24-1)),sig=boton('Siguiente',()=>irPagina(start/24+1));ant.disabled=!start;sig.disabled=start+24>=total;
         const ubic=document.createElement('small');ubic.textContent=`${start+1} a ${Math.min(start+24,total)} de ${total}`;nav.append(ant,ubic,sig);dest.append(nav);
         for(const i of items.slice(start,start+24)){
-            const b=boton(`${fmt(i.frame/s.f.fps)} s · f${i.frame} · ${i.texto}`,()=>ir(s,i));b.title=[i.procedencia,i.cotejo,i.estado].filter(Boolean).join(' · ');
+            const b=boton(`${i.soporte} · ${fmt(i.frame/s.f.fps)} s · f${i.frame} · ${i.texto}`,()=>ir(s,i));b.title=[i.procedencia,i.cotejo,i.estado].filter(Boolean).join(' · ');
             b.dataset.observacion=i.id;b.dataset.origen=i.origen;b.style.cssText='display:block;width:100%;text-align:left;white-space:normal;margin-block:3px';dest.append(b);
         }
     }
@@ -63,7 +67,8 @@
         const dominio=el('vision-domain'),clase=el('vision-class'),origen=el('vision-dataset');let items=s.items.filter(i=>(!dominio.value||String(i.g)===dominio.value)&&(!origen.value||i.origen===origen.value));
         if(clases){const old=clase.value;clase.replaceChildren(opcion('','Todos'),...[...new Set(items.map(i=>i.texto))].sort().map(v=>opcion(v,v)));if([...clase.options].some(o=>o.value===old))clase.value=old;s.pag=0}
         if(clase.value)items=items.filter(i=>i.texto===clase.value);
-        el('vision-models').textContent=`${items.length} observaciones del capítulo para la selección.`;
+        const conImagen=items.filter(i=>i.soporte!=='Sin imagen').length;
+        el('vision-models').textContent=`${items.length} observaciones · ${conImagen} con imagen · ${items.length-conImagen} sin imagen.`;
         paginar(s,el('vision-observations'),items,s.pag,p=>{s.pag=p;renderAvanzado(s,false)});
     }
     function opcionesDelCapitulo(){
@@ -136,7 +141,7 @@
         el('cenital-video').onclick=()=>evento('murcia-tiempo',s.tVista);el('cenital-close').onclick=()=>cerrarPlanta(s);
         renderPlanta(s,true);
     }
-    function cerrar(){if(!activa)return;const s=activa;activa=null;s.cancel.abort();if(s.panelSen){s.panelSen.style.display='none';el('sv-list').replaceChildren();el('sv-status').textContent=''}if(s.panel)cerrarPlanta(s)}
+    function cerrar(){window.MurciaFichas.cerrar();if(!activa)return;const s=activa;activa=null;s.cancel.abort();if(s.panelSen){s.panelSen.style.display='none';el('sv-list').replaceChildren();el('sv-status').textContent=''}if(s.panel)cerrarPlanta(s)}
     async function abrir(f,surface,reloj){
         cerrar();const s=activa={f,reloj,cancel:new AbortController(),items:[],senales:[],pag:0,pagSen:0};
         conectarAvanzado(s);enlazar(s,document,'murcia-revision-cargada',()=>registros(s));registros(s);
