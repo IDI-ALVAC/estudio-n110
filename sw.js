@@ -1,17 +1,52 @@
 // Visor en GitHub Pages: los datos de estudio se distribuyen en archivos estáticos.
 importScripts('medir-informe.js', 'editor-recortes.js', 'editor-worker.js');
 const scope = new URL(self.registration.scope);
-const catalogUrl = new URL('catalogo-d12211d10e28f940.json', scope);
-let catalogPromise;
-function catalogo() {
-    if (!catalogPromise) catalogPromise = fetch(catalogUrl).then(r => {
-        if (!r.ok) throw new Error('No se pudo cargar el índice del estudio');
-        return r.json();
-    }).catch(e => { catalogPromise = undefined; throw e; });
-    return catalogPromise;
+const clientes=new Set();
+let indice=null,clave=null;
+const nombreIndice='indice.bin';
+async function leerPrivado(ruta,llave,signal){
+    const res=await fetch(new URL(ruta,scope),{credentials:'omit',signal,redirect:'error',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw new Error('Recurso inaccesible');
+    const blob=new Uint8Array(await res.arrayBuffer());
+    if(blob.length<28)throw new Error('Recurso inválido');
+    const algoritmo={name:'AES-GCM',iv:blob.subarray(0,12),additionalData:new TextEncoder().encode(ruta)};
+    return crypto.subtle.decrypt(algoritmo,llave,blob.subarray(12));
 }
-self.addEventListener('install', event => event.waitUntil(catalogo().then(() => self.skipWaiting())));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+async function entrar(cliente,llave){
+    if(!cliente?.id || !cliente.url.startsWith(scope.href) || llave?.extractable!==false)return false;
+    const datos=await leerPrivado(nombreIndice,llave);
+    const cat=JSON.parse(new TextDecoder().decode(datos));
+    if(!cat.files||!cat.routes)return false;
+    indice=cat;clave=llave;
+    clientes.add(cliente.id);
+    return true;
+}
+self.addEventListener('message',e=>{
+    if(e.data?.accion!=='entrar'||!e.ports[0])return;
+    e.waitUntil(entrar(e.source,e.data.llave).catch(()=>false).then(ok=>e.ports[0].postMessage(ok)));
+});
+const pendientes=new Map();
+async function recuperar(id){
+    if(!id)return false;
+    if(clientes.has(id))return true;
+    if(pendientes.has(id))return pendientes.get(id);
+    const prueba=(async()=>{
+        const c=await self.clients.get(id);
+        if(!c||!c.url.startsWith(scope.href+'estudio.html?'))return false;
+        const key=await new Promise(res=>{
+            const {port1,port2}=new MessageChannel();
+            const t=setTimeout(()=>{port1.close();res(null)},3500);
+            port1.onmessage=e=>{clearTimeout(t);port1.close();res(e.data)};
+            c.postMessage('recuperar',[port2]);
+        });
+        return entrar(c,key);
+    })().catch(()=>false).finally(()=>pendientes.delete(id));
+    pendientes.set(id,prueba);
+    return prueba;
+}
+async function catalogo(){if(!indice)throw new Error('Acceso cerrado');return indice}
+self.addEventListener('install', e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', e=>e.waitUntil(self.clients.claim()));
 const json = (body, status=200) => Response.json(body, {status});
 
 function rangeOf(header, n) {
@@ -37,9 +72,7 @@ function bytesOf(entry, first, last) {
                     if (start > last) break;
                     const a = Math.max(0, first - start), b = Math.min(length-1, last-start);
                     // Un bloque completo también se puede reutilizar en el siguiente salto del vídeo.
-                    const result = await fetch(new URL(path, scope), {signal:cancel.signal, credentials:'omit'});
-                    if (!result.ok) throw new Error('No está disponible una parte del estudio');
-                    const bytes = new Uint8Array(await result.arrayBuffer());
+                    const bytes=new Uint8Array(await leerPrivado(path,clave,cancel.signal));
                     if (bytes.length !== length) throw new Error('Parte del estudio incompleta');
                     controller.enqueue(bytes.subarray(a, b+1));
                     if (offset > last || part === entry.parts.length) controller.close();
@@ -114,13 +147,21 @@ async function resolver(request, url) {
     if(request.method!=='GET' && request.method!=='HEAD') return json({error:'Operación no disponible'},405);
     return lookup(url,request);
 }
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch',event=>{
     const url=new URL(event.request.url);
-    if(url.origin!==scope.origin) return;
-    if(/^\/estudio-(?:alauda|granada)(?:\/|$)/.test(url.pathname)) return;
+    if(url.origin!==scope.origin)return;
     const local=url.pathname.startsWith(scope.pathname)?url.pathname.slice(scope.pathname.length):null;
-    if(local!==null && /^(granada|murcia|alauda)(\/|$)/.test(local)) return;
-    if(local!==null && (['','index.html','estudios.html','cliente-pages.js','sw.js','medir-informe.js','editor-recortes.js','editor-worker.js'].includes(local)
-        || local.startsWith('obj/') || local===catalogUrl.pathname.slice(scope.pathname.length))) return;
-    event.respondWith(resolver(event.request,url).catch(()=>json({error:'No se pudo cargar el recurso del estudio'},503)));
+    if(/^\/estudio-(?:alauda|granada)(?:\/|$)/.test(url.pathname))return;
+    if(local!==null && /^(?:granada|murcia|alauda)(?:\/|$)/.test(local))return;
+    if(local!==null && ['','estudios.html','index.html','sw.js','cliente-pages.js','medir-informe.js','editor-recortes.js','editor-worker.js'].includes(local))return;
+    const denegar=()=>new Response(null,{status:404,headers:{'Cache-Control':'no-store'}});
+    event.respondWith((async()=>{
+        if(event.request.mode==='navigate'||local==='votos-clases'||!await recuperar(event.clientId))return denegar();
+        if(event.request.destination==='worker'&&event.resultingClientId)clientes.add(event.resultingClientId);
+        const res=await resolver(event.request,url);
+        const headers=new Headers(res.headers);
+        headers.set('Cache-Control','private, no-store');
+        headers.set('Referrer-Policy','no-referrer');
+        return new Response(res.body,{status:res.status,headers});
+    })().catch(()=>denegar()));
 });

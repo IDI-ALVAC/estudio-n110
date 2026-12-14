@@ -1,31 +1,54 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Estudio de la N-110 · Plataforma Vial</title>
-<style>body{margin:0;background:#f3f6fa;color:#172e49;font:16px/1.5 system-ui,sans-serif}main{max-width:38rem;margin:14vh auto;padding:2rem;border-top:4px solid #185da2;background:white}h1{font-size:1.55rem;margin:0}progress{width:100%;height:.45rem;accent-color:#19609f}button{padding:.5rem 1rem}</style>
-</head><body><main><h1>Estudio de la N-110</h1><p role="status">Abriendo Plataforma Vial…</p><progress></progress><button hidden onclick="location.reload()">Volver a intentar</button></main>
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Acceso al estudio</title><style>
+body{background:#f3f6fa;color:#172e49;font:16px/1.5 system-ui,sans-serif}
+main{max-width:36rem;margin:14vh auto;padding:2rem;border-top:4px solid #185da2;background:white}
+h1{font-size:1.55rem;margin:0}</style></head>
+<body><main><h1>Acceso al estudio</h1><p role="status">Comprobando el enlace…</p></main>
 <script>
-(async () => {
-    try {
-        if (!('serviceWorker' in navigator)) throw new Error('Abre este enlace en una versión actual de Chrome, Edge, Firefox o Safari.');
-        const registro = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-        const proceso = registro.installing;
-        const instalado = new Promise((resolve,reject) => {
-            if (!proceso) return;
-            proceso.addEventListener('statechange', () => {
-                if (proceso.state === 'redundant') reject(new Error('No se pudo cargar el visor de la N-110.'));
-            });
-        });
-        await Promise.race([navigator.serviceWorker.ready, instalado, new Promise((_,reject) =>
-            setTimeout(() => reject(new Error('El visor está tardando en responder. Comprueba la conexión y vuelve a intentarlo.')),60000))]);
-        if (!navigator.serviceWorker.controller) await new Promise(resolve => {
-            navigator.serviceWorker.addEventListener('controllerchange', resolve, {once:true});
-            if (navigator.serviceWorker.controller) resolve();
-        });
-        location.replace('./estudio.html?read_only=1&video=N-110.mp4&abrir_estudio=1');
-    } catch (error) {
-        document.querySelector('[role=status]').textContent = error.message;
-        document.querySelector('progress').hidden = true;
-        document.querySelector('button').hidden = false;
-    }
+(async()=>{
+ const estado=document.querySelector('[role=status]');
+ let fragmento=location.hash.slice(1);
+ history.replaceState(null,'',location.pathname);
+ const falta=()=>{estado.textContent='Abre el enlace privado completo para acceder al estudio.';estado.dataset.estado='cerrado'};
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(fragmento))return falta();
+ try{
+   const bytes=Uint8Array.from(atob(fragmento.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+   fragmento='';
+   const llave=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+   bytes.fill(0);
+   const sw=navigator.serviceWorker;
+   const ruta=new URL('./sw.js?v=7b3acaf09c60f219',location.href);
+   await sw.register(ruta.href,{updateViaCache:'none'});
+   await new Promise((ok,fallo)=>{
+     const inicio=performance.now();
+     const comprobar=()=>{
+       if(sw.controller?.scriptURL===ruta.href && sw.controller.state==='activated')return ok();
+       if(performance.now()-inicio>60000)return fallo(new Error());
+       setTimeout(comprobar,100);
+     };
+     comprobar();
+   });
+   const admitir=()=>new Promise((resolve,reject)=>{
+     const {port1,port2}=new MessageChannel();
+     const t=setTimeout(()=>{port1.close();reject(new Error())},30000);
+     port1.onmessage=e=>{clearTimeout(t);port1.close();resolve(e.data===true)};
+     sw.controller.postMessage({accion:'entrar',llave},[port2]);
+   });
+   if(!await admitir())return falta();
+   estado.textContent='Abriendo el estudio…';
+   const url='./estudio.html?read_only=1&video=N-110.mp4&abrir_estudio=1';
+   const respuesta=await fetch(url,{cache:'no-store'});
+   if(!respuesta.ok)throw new Error();
+   const pagina=await respuesta.text();
+   history.replaceState(null,'',url);
+   document.open();
+   sw.addEventListener('message',e=>{
+     if(e.source===sw.controller && e.data==='recuperar' && e.ports[0])e.ports[0].postMessage(llave);
+   });
+   document.write(pagina);
+   document.close();
+ }catch{estado.textContent='No se ha podido abrir el estudio. Vuelve a abrir el enlace completo en una conexión segura.';estado.dataset.estado='error'}
 })();
 </script></body></html>
