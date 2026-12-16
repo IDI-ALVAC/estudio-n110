@@ -3,7 +3,7 @@ importScripts('medir-informe.js', 'editor-recortes.js', 'editor-worker.js');
 const scope = new URL(self.registration.scope);
 const clientes=new Set();
 let indice=null,clave=null;
-const nombreIndice='indice-72b04e7a35309a83.bin';
+const nombreIndice='indice-feffa454ec8736b2.bin';
 async function leerPrivado(ruta,llave,signal){
     const res=await fetch(new URL(ruta,scope),{credentials:'omit',signal,redirect:'error',referrerPolicy:'no-referrer'});
     if(!res.ok)throw new Error('Recurso inaccesible');
@@ -32,7 +32,12 @@ async function recuperar(id){
     if(pendientes.has(id))return pendientes.get(id);
     const prueba=(async()=>{
         const c=await self.clients.get(id);
-        if(!c||!c.url.startsWith(scope.href+'estudio.html?'))return false;
+        if(!c || c.type!=='window')return false;
+        // La URL del cliente puede seguir siendo la de entrada tras history.replaceState.
+        // La ruta nunca concede acceso. Esta misma ventana debe responder con la clave.
+        const origen=new URL(c.url);
+        if(origen.origin!==scope.origin || !['','index.html','estudio.html'].some(
+            name=>origen.pathname===scope.pathname+name))return false;
         const key=await new Promise(res=>{
             const {port1,port2}=new MessageChannel();
             const t=setTimeout(()=>{port1.close();res(null)},3500);

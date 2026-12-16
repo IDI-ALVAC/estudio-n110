@@ -19,7 +19,7 @@ h1{font-size:1.55rem;margin:0}</style></head>
    const llave=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
    bytes.fill(0);
    const sw=navigator.serviceWorker;
-   const ruta=new URL('./sw.js?v=003fe3e029942b2a',location.href);
+   const ruta=new URL('./sw.js?v=d6eb8ae72604bca1',location.href);
    await sw.register(ruta.href,{updateViaCache:'none'});
    await new Promise((ok,fallo)=>{
      const inicio=performance.now();
