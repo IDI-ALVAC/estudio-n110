@@ -3,7 +3,7 @@ importScripts('medir-informe.js', 'editor-recortes.js', 'editor-worker.js');
 const scope = new URL(self.registration.scope);
 const clientes=new Set();
 let indice=null,clave=null;
-const nombreIndice='indice.bin';
+const nombreIndice='indice-72b04e7a35309a83.bin';
 async function leerPrivado(ruta,llave,signal){
     const res=await fetch(new URL(ruta,scope),{credentials:'omit',signal,redirect:'error',referrerPolicy:'no-referrer'});
     if(!res.ok)throw new Error('Recurso inaccesible');
