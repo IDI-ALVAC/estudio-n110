@@ -41,12 +41,52 @@ h1{font-size:1.55rem;margin:0}</style></head>
    const url='./estudio.html?read_only=1&video=N-110.mp4&abrir_estudio=1';
    const respuesta=await fetch(url,{cache:'no-store'});
    if(!respuesta.ok)throw new Error();
-   const pagina=await respuesta.text();
+   const pagina=(await respuesta.text()).replaceAll(
+     '<img src="https://tile.openstreetmap.org/',
+     '<img referrerpolicy="strict-origin" src="https://tile.openstreetmap.org/');
    history.replaceState(null,'',url);
    document.open();
    sw.addEventListener('message',e=>{
      if(e.source===sw.controller && e.data==='recuperar' && e.ports[0])e.ports[0].postMessage(llave);
    });
+   // El mapa se crea en document antes de que el evento llegue a window.
+   window.addEventListener('DOMContentLoaded',()=>{
+     if(typeof map==='undefined'||!map||!layers.osm)return;
+     const origenOSM=source=>{
+       if(!(source instanceof ol.source.OSM))return;
+       const cargar=source.getTileLoadFunction();
+       source.setTileLoadFunction((tile,src)=>{
+         if(new URL(src,location.href).origin==='https://tile.openstreetmap.org')
+           tile.getImage().referrerPolicy='strict-origin';
+         cargar(tile,src);
+       });
+     };
+     const osm=layers.osm.getSource();
+     origenOSM(osm);
+     // IGNBaseOrto contiene rótulos para superponer, sin cartografía de fondo.
+     layers.ign?.getSource().updateParams({LAYERS:'IGNBaseTodo'});
+     map.getControls().forEach(control=>{
+       if(control instanceof ol.control.OverviewMap)
+         control.getOverviewMap().getLayers().forEach(layer=>origenOSM(layer.getSource()));
+       if(control instanceof ol.control.Attribution)control.setCollapsible(false);
+     });
+     let fallos=0;
+     const usarIGN=()=>{
+       if(layers.osm.getVisible()&&layers.ign)
+         changeBase('ign',document.querySelector('.bm-thumb[data-base="ign"]'));
+     };
+     layers.osm.on('change:visible',()=>{fallos=0});
+     osm.on('tileloadend',()=>{fallos=0});
+     osm.on('tileloaderror',()=>{
+       if(++fallos>=3)usarIGN();
+     });
+     // Un 403 también puede contener un PNG que el navegador sí dibuja.
+     new PerformanceObserver(lista=>{
+       if(lista.getEntries().some(r=>r.responseStatus===403 &&
+          r.name.startsWith('https://tile.openstreetmap.org/') &&
+          !r.name.endsWith('/6/32/22.png')))usarIGN();
+     }).observe({type:'resource'});
+   },{once:true});
    document.write(pagina);
    document.close();
  }catch{estado.textContent='No se ha podido abrir el estudio. Vuelve a abrir el enlace completo en una conexión segura.';estado.dataset.estado='error'}
