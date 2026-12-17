@@ -53,7 +53,7 @@
     function mostrarInventario(s){
         const select=el('inventario-activo');
         const fila=s.inventario[Number(select.value)];if(!fila)return;
-        el('inventario-ficha').textContent=fila[3];el('inventario-posicion').textContent=fila[4]?'Recuadro en el fotograma.':'Observación visual sin recuadro.';
+        const v3=window.contrasteV3[s.f.id]?.[fila[0]];el('inventario-ficha').textContent=fila[3]+(v3?' · VA · '+v3.estado:'');el('inventario-posicion').textContent=fila[4]?'Recuadro en el fotograma.':'Observación visual sin recuadro.';
         el('inventario-muestra').replaceChildren(new Option(`${segundos(fila[1]/s.f.fps)} s · f${fila[1]}`,String(fila[1])));
         fotografia(s,fila,'murcia-inventario-imagen','inventario-foto');
     }

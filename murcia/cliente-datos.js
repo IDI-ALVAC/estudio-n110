@@ -10,7 +10,7 @@
     const json=(d,status=200)=>Response.json(d,{status});
     const error=(texto,status=400)=>json({error:texto},status);
     const valido=id=>typeof id==='string' && /^[a-zA-Z0-9._:-]{1,150}$/.test(id);
-    const campos=['id','original','fotograma','segundo','categoria','descripcion','procedencia','estado','referencia','bbox_xyxy','gps_t','lon_camara','lat_camara','version'];
+    const campos=['id','original','fotograma','segundo','categoria','descripcion','procedencia','estado','referencia','bbox_xyxy','gps_t','lon_camara','lat_camara','version','contraste_va','propuesta_va','limite_ficha_kmh'];
 
     function leer(ruta){
         if(!remotos.has(ruta))remotos.set(ruta,fetch(ruta).then(r=>{
@@ -122,8 +122,7 @@
             }
         };
         if(f.track&&f.id!=='GX010017')add((await leer(f.track)).points,f.id==='GX010016'?95:0);
-        if(['GX010016','GX060016'].includes(f.id))
-            for(const r of await leer('/salidas-murcia/recinto.json'))if(r.video===f.nombre)add(r.puntos,0);
+
         return reloj;
     }
 
@@ -136,16 +135,20 @@
         const rows=[];
         function fila(id,frame,grupo,desc,origen,estado,ref,bbox){
             if(grupo!==grupos[i])return;
-            const p=gps.get(frame);
+            const t=frame/f.fps;
+            if(window.RevisionMurcia?.datos?.()?.video!==f.id)throw Error('El capítulo ha cambiado. Repita la descarga.');
+            const ll=window.MurciaMapaNativo.posicionCamara(t);
+            const p=ll?{t,lon:ll[0],lat:ll[1]}:null;
+            const v3=!estado && ref===id ? window.contrasteV3[f.id]?.[id]:null;
             const datos=[id,f.nombre,frame,frame/f.fps,grupo,desc,origen,estado,ref,bbox?JSON.stringify(bbox):null,
-                p?.t??null,p?.lon??null,p?.lat??null,rev.version];
+                p?.t??null,p?.lon??null,p?.lat??null,rev.version,v3?.estado??null,v3?.propuesta??null,v3?.limite??null];
             rows.push(Object.fromEntries(campos.map((k,j)=>[k,datos[j]])));
         }
         for(const [id,frame,g,desc,bbox,o,hist] of src.filas){
-            const e=revisadas.get(id);
+            const e=revisadas.get(id);if(e?.estado==='rechazada'||(hist==='falso'&&e?.estado!=='aceptada'))continue;
             fila(e?.id??id,frame,e?.grupo??grupos[g],e?.descripcion??desc,src.procedencias[o],e?.estado??hist??'',id,e?e.bbox:bbox);
         }
-        for(const e of rev.etiquetas)if(!e.referencia)fila(e.id,e.frame,e.grupo,e.descripcion,'Etiqueta propia',e.estado,null,e.bbox);
+        for(const e of rev.etiquetas)if(!e.referencia && e.estado!=='rechazada')fila(e.id,e.frame,e.grupo,e.descripcion,'Etiqueta propia',e.estado,null,e.bbox);
         let blob;
         if(d.formato==='csv'){
             const txt=[campos.join(','),...rows.map(r=>campos.map(k=>celda(r[k])).join(','))].join('\r\n');
@@ -153,7 +156,7 @@
         }else{
             const features=rows.map(r=>({type:'Feature',id:r.id,properties:r,geometry:r.lon_camara===null?
                 null:{type:'Point',coordinates:[r.lon_camara,r.lat_camara]}}));
-            blob=new Blob([JSON.stringify({type:'FeatureCollection',referencia:'Posición de la cámara en el fotograma. Los registros sin GPS tienen geometría nula.',features})],{type:'application/geo+json'});
+            blob=new Blob([JSON.stringify({type:'FeatureCollection',referencia:'Posición de cámara en el instante del fotograma, interpolada entre muestras GPS válidas como en planta. Sin GPS la geometría es nula.',features})],{type:'application/geo+json'});
         }
         return json({...descargar(blob,f.id+'-'+d.categoria+'-r'+rev.version+'.'+d.formato),registros:rows.length,version:rev.version},201);
     }

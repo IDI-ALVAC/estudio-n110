@@ -84,7 +84,7 @@
         const [doc, track, recinto, locucion] = await Promise.all([
             leer('/api/murcia/revision?video=' + encodeURIComponent(f.id), sig),
             f.track ? leer(f.track, sig) : null,
-            ['GX010016','GX060016'].includes(f.id) ? leer('/estudio-n110/murcia/salidas-murcia/recinto.json',sig) : [],
+            [],
             leer('/api/murcia/locucion?solo=tomas&video='+encodeURIComponent(f.id),sig)
         ]);
         const revisiones=versionActual(s,doc);

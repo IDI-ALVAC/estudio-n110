@@ -23,7 +23,7 @@
         for(const [input,valor] of [[tiempo,fmt(reloj)], [pk,String(dato?.pk ?? '')]]) {
             if(!input)continue;
             input.dataset.actual=valor;
-            if(!input.dataset.editando && document.activeElement!==input && input.value!==valor)input.value=valor;
+            if(!input.dataset.editando && input.value!==valor)input.value=valor;
         }
         mensaje('vp-speed-value',Number.isFinite(dato?.velocidadKmh) ? String(Math.round(dato.velocidadKmh)) : '—');
         if(pk)pk.title=dato?.fuentePk ? 'PK · '+dato.fuentePk : 'PK actual. Escribe un PK y pulsa Ir.';
@@ -245,17 +245,17 @@
         selectorTramos.parentElement.hidden=!clips.length;
         selectorTramos.replaceChildren(new Option('Selecciona un tramo',''),...clips.map((p,i)=>
             new Option(fmt(p.inicio)+' – '+fmt(p.fin)+' s',String(i))));
-        const v=video();
+        const v=video();v.crossOrigin='anonymous';v.pause();
         reloj=ficha.inicio;base=ficha.inicio;v.preload=ficha.porSegmentos?'none':'metadata';
         if(clips.length){
-            clipActivo=clips[0];base=reloj=clipActivo.inicio;ruta=clipActivo.url;v.src=ruta;v.preload='metadata';v.hidden=false;
+            clipActivo=clips[0];base=reloj=clipActivo.inicio;ruta=clipActivo.url;v.src=ruta;v.preload='auto';v.hidden=false;
             selectorTramos.value='0';
         }else if(ficha.video && !Array.isArray(ficha.tramosPublicos)){
             ruta=ficha.video;v.src=ruta;
             if(ficha.porSegmentos && ficha.fotos.length)v.poster=ficha.fotos[0].url;
             v.hidden=false;
         }else if(ficha.fotos.length)modoFoto(0);
-        el('study-show-video').hidden=false;mostrar(false);
+        el('study-show-video').hidden=false;mostrar(true);
         mensaje('vp-title',selectorCap.title);document.title=selectorCap.title+' · Murcia';
         mensaje('study-readiness','');estadoRecorrido(ficha);
         mensaje('vp-seek-feedback','');mensaje('vp-pk-feedback','');
@@ -267,6 +267,7 @@
             if(gen!==solicitud || ficha!==elegida)return false;
             if(!elegida.anexo)window.MurciaAnalisis?.abrir(elegida);
             situar(reloj,true);el('study-road-body').dataset.murciaListo=ficha.id;
+            document.dispatchEvent(new CustomEvent('murcia-preparada',{detail:ficha}));
             return true;
         }catch(e){if(gen===solicitud)mensaje('study-readiness',e.message);return false;}
     }
@@ -421,7 +422,7 @@
             e.preventDefault();e.stopImmediatePropagation();
             const input=el('vp-seek-time'),raw=input.value.trim().replace(',','.');
             delete input.dataset.editando;
-            const bueno=raw!=='' && saltar(Number(raw));
+            const bueno=raw!=='' && saltar(Number(raw));if(bueno)input.value=fmt(reloj);
             input.setAttribute('aria-invalid',String(!bueno));
         },true);
         el('vp-pk-form').addEventListener('submit',async e=>{
@@ -448,7 +449,7 @@
                 situar(Math.min(finImagen(),Math.floor(v.currentTime*ficha.fps+.001)/ficha.fps+base));
         };
         v.addEventListener('seeked',sincronizar);
-        v.addEventListener('timeupdate',sincronizar);
+        v.addEventListener('timeupdate',sincronizar);for(const n of ['loadeddata','seeked','emptied'])v.addEventListener(n,()=>{if(ficha)requestAnimationFrame(campos)});
         if(v.requestVideoFrameCallback){
             const presentar=(ahora,meta)=>{
                 if(validaFuente() && indiceFoto<0 && !v.seeking && pendiente===null &&

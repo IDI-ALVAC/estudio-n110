@@ -28,7 +28,7 @@
         for(const e of raw.etiquetas)if(!e.referencia)s.items.push({id:e.id,frame:e.frame,g:grupos.indexOf(e.grupo),texto:e.descripcion,origen:'propia',procedencia:'Etiqueta propia',estado:e.estado,cotejo:'',caja:e.bbox});
         for(const i of s.items)i.soporte=window.MurciaFichas.soporte(s.f,i);
         s.items.sort((a,b)=>Number(a.soporte==='Sin imagen')-Number(b.soporte==='Sin imagen') || a.frame-b.frame);
-        window.MurciaFichas.cargar(s.f,s.items);
+        window.MurciaFichas.cargar(s.f,s.items.filter(i=>i.estado!=='rechazada' && (i.cotejo!=='falso' || i.estado==='aceptada')));
         const sen=s.items.filter(i=>i.g===1);s.senales=sen;
         const a=sen.filter(i=>i.origen==='auto').length,v=sen.filter(i=>i.origen==='visual').length;
         el('signs-provenance').textContent=`${v} observaciones del inventario visual · ${a} propuestas automáticas de Señalización. Un mismo objeto puede aparecer en varios fotogramas.`;
@@ -128,6 +128,7 @@
     function cerrarPlanta(s){s.panel?.remove();s.panel=null;s.clave='';resetCenital();el('study-cenital').checked=false;el('cenital-status').textContent=s.nota||''}
     function abrirPlanta(s){
         if(s.panel?.isConnected)return;
+        el('murcia-herramientas-capitulo')?.close();
         // El propio módulo N-110 monta el visor, sus controles y la colocación compartida.
         CENITAL.video=VIDEO.currentName;CENITAL.frames=s.muestras.length?s.muestras:[{t:s.reloj()}];CENITAL.kind='frames';CENITAL.follow=true;
         showCenitalFrame(0,{gapTime:s.reloj()});const panel=s.panel=el('cenital-viewer');if(!panel)return;

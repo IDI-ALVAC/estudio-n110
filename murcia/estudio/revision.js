@@ -52,14 +52,15 @@ function pintar(s,elementos){
     s.overlay.replaceChildren();
     for(const e of elementos){
         const referencia=s.optica&&['Inventario contrastado','Contraste de grabadora en imagen'].includes(e.procedencia);
-        if(!e.bbox||(!referencia&&(!s.activos.has(e.grupo)||s.superponer===false))||e.estado==='rechazada')continue;
+        if(!e.bbox||(!referencia&&(!s.activos.has(e.grupo)||s.superponer===false))||e.estado==='rechazada'||(e.cotejo==='falso'&&e.estado!=='aceptada'))continue;
         const original=e.referencia?(s.fuentes.get(e.frame)||[]).find(r=>r[0]===e.referencia):null;
         const mascara=e.grupo===grupos[2]&&(!original||JSON.stringify(e.bbox)===JSON.stringify(original[4]))&&s.mascaras?.[e.referencia||e.id];
         if(mascara){const img=document.createElement('img');img.className='rev-mascara';img.alt='';img.src='data:image/png;base64,'+mascara;s.overlay.append(img)}
         const [x,y,xx,yy]=e.bbox, d=texto('span','');d.className='rev-caja';
         Object.assign(d.style,{left:x*100+'%',top:y*100+'%',width:(xx-x)*100+'%',height:(yy-y)*100+'%',borderColor:colores[grupos.indexOf(e.grupo)],borderStyle:e.estado==='aceptada'?'solid':'dashed'});
-        d.title=e.grupo+' · '+e.descripcion;s.overlay.append(d);
+        d.title=e.grupo+' · '+e.descripcion;s.overlay.append(d);d.dataset.observacion=e.referencia||e.id;
     }
+    window.MurciaTotal?.pintar(s.overlay,elementos);
 }
 function indice(s){s.frames=[...new Set([...s.fuentes.keys(),...s.doc.etiquetas.map(e=>e.frame)])].sort((a,b)=>a-b)}
 function actualizar(s,force=false){
@@ -183,7 +184,7 @@ async function abrir(root,f,surface,getTime,nativos=null){
     }
     s.overlay=document.createElement('div');s.overlay.className='rev-overlay';s.overlay.setAttribute('aria-hidden','true');if(getComputedStyle(surface).position==='static')surface.style.position='relative';surface.append(s.overlay);
     if(!nativos?.soloConsulta)arrastre(s);
-    s.resize=new ResizeObserver(()=>ajustarSuperposicion(s,true));s.resize.observe(surface);
+    s.resize=new ResizeObserver(()=>{if(s===sesion){ajustarSuperposicion(s,true);actualizar(s,true)}});s.resize.observe(surface);
     for(const medio of surface.querySelectorAll(':scope > img,:scope > video'))s.resize.observe(medio);
     for(const event of ['load','seeked','loadeddata','emptied','seeking','error'])surface.addEventListener(event,()=>actualizar(s),{capture:true,signal:s.abort.signal});
     const get=async url=>{const resp=await fetch(url,{signal:s.abort.signal,cache:'no-store'});if(!resp.ok)throw Error('No se pudo cargar '+url);return resp.json()};

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="es" data-edicion="pages">
 <head><base href="./">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.ign.es https://tile.openstreetmap.org https://*.tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; frame-src 'self' blob:; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.ign.es https://tile.openstreetmap.org https://*.tile.openstreetmap.org; media-src 'self' blob: https://raw.githubusercontent.com/IDI-ALVAC/estudio-n110/862e39bc3836689b378864a5a68f5c042d796a8a/murcia/medios/; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; frame-src 'self' blob:; base-uri 'self'">
 <script src="cliente-pages.js"></script>
-<script src="cliente-datos.js"></script>
-<script src="rutas-murcia.js"></script>
+<script src="contraste-v3.js?v=1712"></script>
+<script src="cliente-datos.js?v=1712"></script>
+<script src="rutas-murcia.js?v=1712"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALVAC · Plataforma Vial — Estudio de carreteras</title>
+    <title>Estudio de carreteras de Murcia · Plataforma Vial</title>
     <link rel="icon" href="data:,">
 
     <!-- OpenLayers 9 -->
@@ -2526,7 +2527,7 @@
                 <i class="fa-solid fa-video" style="color:var(--accent)"></i>
                 <span id="vp-title">Vídeo georreferenciado</span>
             </div>
-            <video id="vp-video" controls preload="metadata"></video>
+            <video crossorigin="anonymous" id="vp-video" controls preload="metadata"></video>
             <form id="vp-seek-form" novalidate>
                 <label id="vp-seek-time-label" for="vp-seek-time">Tiempo (s)</label>
                 <input id="vp-seek-time" type="text" inputmode="decimal" placeholder="—" title="Tiempo actual. Escribe un segundo y pulsa Ir."
@@ -2705,20 +2706,21 @@ window.addEventListener('pywebviewready', mostrarDestinosDeEscritorio, {once:tru
 if (window.pywebview?.api) mostrarDestinosDeEscritorio();
 </script>
 <script src="gemelo-recorrido-ligero.js"></script>
-<script src="estudio/revision.js"></script>
-<script src="estudio/informe.js"></script>
+<script src="estudio/revision.js?v=1712"></script>
+<script src="estudio/informe.js?v=1712"></script>
 <script src="estudio/pnoa-recorrido.js"></script>
-<script src="estudio/nativo-recorrido.js"></script>
-<script src="estudio/nativo-mapa.js?v=fichas-20261204"></script>
+<script src="estudio/nativo-recorrido.js?v=1712"></script>
+<script src="estudio/nativo-mapa.js?v=1712"></script>
 
-<script src="estudio/nativo-paneles.js?v=fotos-20261204"></script>
-<script src="estudio/fichas-camara.js?v=20261204"></script>
-<script src="estudio/nativo-vision.js?v=fichas-20261204"></script>
-<script src="estudio/nativo-analisis.js?v=fotos-20261204"></script>
-<script src="estudio/nativo-anexo.js"></script>
-<script src="estudio/nativo-video.js"></script>
+<script src="estudio/nativo-paneles.js?v=1712"></script>
+<script src="estudio/fichas-camara.js?v=1712"></script>
+<script src="estudio/nativo-vision.js?v=1712"></script>
+<script src="estudio/nativo-analisis.js?v=1712"></script>
+<script src="estudio/nativo-anexo.js?v=1712"></script>
+<script src="estudio/nativo-video.js?v=1712"></script>
 <script src="estudio/mapa/visibilidad-terreno.js"></script>
 <script src="edicion.js?v=voz-1"></script>
 <script src="voz-personal.js?v=1"></script>
+<script src="estudio/recorrido-total.js?v=1712"></script>
 </body>
 </html>

@@ -117,6 +117,7 @@
         status.setAttribute('role','status');
         d.append(title, texto('p',stamp),texto('p',[categorias[item.g],item.procedencia,item.cotejo,item.estado].filter(Boolean).join(' · ')),
             texto('small',item.id),status,actions);
+        const v3=window.contrasteV3[f.id]?.[item.id];if(v3)d.insertBefore(texto('p','VA · '+v3.estado),status);
         const button = (label, fn) => {const b=texto('button',label);b.type='button';b.className='f-btn secondary';b.onclick=fn;actions.append(b);};
         const imageStyle = 'display:block;width:100%;max-height:48vh;object-fit:contain;background:#17262e';
         if (foto) {
@@ -126,7 +127,7 @@
             img.onerror=()=>{status.textContent='No se ha podido cargar la fotografía de este fotograma.';};
             img.src=foto.url;d.insertBefore(img,status);
         } else if (clip) {
-            const video = document.createElement('video');video.muted=true;video.preload='auto';video.playsInline=true;video.hidden=true;
+            const video = document.createElement('video');video.crossOrigin='anonymous';video.muted=true;video.preload='auto';video.playsInline=true;video.hidden=true;
             const img=document.createElement('canvas');img.id='murcia-ficha-foto';img.style.cssText=imageStyle;img.style.display='none';
             img.setAttribute('role','img');img.setAttribute('aria-label',stamp);
             status.textContent='Cargando el fotograma '+item.frame+'…';
@@ -152,6 +153,7 @@
         button('Cerrar',cerrarFicha);
         d.addEventListener('cancel',e=>{e.preventDefault();cerrarFicha();});
         document.body.append(d);d.showModal();
+        document.dispatchEvent(new CustomEvent('murcia-ficha',{detail:{f,item,d}}));
     }
     function identificar(pixel) {
         if (!capitulo || !capa) return false;
