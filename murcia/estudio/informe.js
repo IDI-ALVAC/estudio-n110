@@ -196,8 +196,10 @@
             if(sesion!==s || orden!==s.presentacion)return;
             s.vista.replaceChildren(textoInforme({informe}));
             if(s.pdf && window.MurciaDatosPages){
-                s.pdf.disabled=!window.MurciaDatosPages.pdfDisponible(s.ficha,informe);
-                s.pdf.title=s.pdf.disabled?'Para guardar esta versión como PDF, abre Otras exportaciones y elige Imprimir informe.':'Descargar el PDF preparado.';
+                const descargable=!locucion.tomas.length && window.MurciaDatosPages.pdfDisponible(s.ficha,informe);
+                s.pdf.textContent=descargable?'Exportar PDF':'Imprimir o guardar PDF';
+                s.pdf.title=descargable?'Descargar el PDF preparado.':'Elige Guardar como PDF en el cuadro de impresión del navegador.';
+                s.pdf.disabled=false;
             }
         }catch(e){if(sesion===s && orden===s.presentacion)s.estado.textContent=e.message;}
     }
@@ -227,6 +229,11 @@
                     leer('/api/murcia/locucion?solo=tomas&video='+id,s.cancel.signal)]);
                 const informe=await documento(s,versionActual(s,revision),voz.tomas);
                 if(sesion!==s)return;
+                if(window.MurciaDatosPages && (voz.tomas.length || !window.MurciaDatosPages.pdfDisponible(s.ficha,informe))){
+                    s.estado.textContent='Para crear el PDF, elige Guardar como PDF en el cuadro de impresión.';
+                    imprimir({informe});
+                    return;
+                }
                 const recibo=await guardar(s,'pdf','application/json',JSON.stringify(informe));
                 if(sesion===s)s.estado.textContent='Guardado · '+recibo.ruta;
                 return;
