@@ -23,7 +23,7 @@ estilos.textContent=[
  '#murcia-ficha-observacion .m-imagen{position:relative;background:#17262e;margin:8px 0}',
  '.m-imagen .m-marca{position:absolute;border:2px solid #ffdc65;outline:1px solid #152431;pointer-events:none}',
  '#m-info{white-space:normal;line-height:1.35}#m-instantes{width:100%;margin:4px 0 5px}',
- '#video-player #vp-title{min-width:0}#video-player #vp-readout{flex:0 0 max-content}',
+ '#video-player #vp-title{min-width:0}#video-player #vp-readout{display:none!important}',
  '#murcia-superficie[data-sin-imagen]::after{content:"Sin imagen de carretera en este segundo";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:13px}',
  '#m-visor{width:min(580px,94vw);max-height:80vh;padding:14px;color:var(--text1);background:var(--bg0);border:1px solid var(--border);border-radius:6px;margin:auto}',
  '#m-visor button{white-space:normal;text-align:left;margin:3px 0}#m-visor header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}',
@@ -128,6 +128,11 @@ function actualizar(force=false){
  if(!toma||!v)return;
  const s=get();if(s.id!==toma.id||!force&&actualFrame===s.frame)return;
  actualFrame=s.frame;
+ const info=MurciaMapaNativo.lectura(s.t);
+ const via=info?.carretera||el('vp-title').title.split(' · ')[0].replace(/ \([^)]*\)/g,'');
+ const hito=info?.pk!=null&&info.fuentePk?' · PK '+info.pk:'';
+ const titulo=via+hito+' · '+toma.fecha.slice(8)+'/'+toma.fecha.slice(5,7);
+ if(el('vp-title').textContent!==titulo)el('vp-title').textContent=titulo;
  if(!range.matches(':active'))range.value=s.frame;
  tiempo.textContent=time(s.t)+' / '+time(toma.duracionOriginal);
  range.setAttribute('aria-valuetext',seg(s.t)+' del original');
@@ -144,7 +149,6 @@ function preparar(e){
  const pct=t=>(t/toma.duracionOriginal*100).toFixed(5)+'%';
  range.style.background='linear-gradient(to right,'+toma.tramosPublicos.flatMap(c=>['#475560 '+pct(c.inicio),'#51c6be '+pct(c.inicio),'#51c6be '+pct(c.fin),'#475560 '+pct(c.fin)]).join(',')+')';
  el('vp-title').title=el('media-video-select').selectedOptions[0].textContent;
- el('vp-title').textContent=toma.id+' · '+toma.fecha.slice(8)+'/'+toma.fecha.slice(5,7)+' · '+el('vp-title').title.split(' · ')[0].replace(/ \([^)]*\)/g,'');
  ordenar();
 }
 function montar(){
