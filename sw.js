@@ -3,7 +3,7 @@ importScripts('medir-informe.js', 'editor-recortes.js', 'editor-worker.js');
 const scope = new URL(self.registration.scope);
 const clientes=new Set();
 let indice=null,clave=null;
-const nombreIndice='indice-feffa454ec8736b2.bin';
+const nombreIndice='indice-617d0df7545f8829.bin';
 async function leerPrivado(ruta,llave,signal){
     const res=await fetch(new URL(ruta,scope),{credentials:'omit',signal,redirect:'error',referrerPolicy:'no-referrer'});
     if(!res.ok)throw new Error('Recurso inaccesible');
@@ -110,6 +110,20 @@ async function recurso(key, request, mime) {
     }
     let stream = head ? null : bytesOf(entry,first,last);
     if (stream && entry.gzip) stream=stream.pipeThrough(new DecompressionStream('gzip'));
+    if (stream && entry.baseXYZ) {
+        const [base, colores]=await Promise.all([
+            recurso(entry.baseXYZ,null).then(r=>r.arrayBuffer()),new Response(stream).arrayBuffer()
+        ]);
+        if (base.byteLength!==322+926607*15 || colores.byteLength!==222+926607*3)
+            throw new Error('Nube incompleta');
+        const rgb=new Uint8Array(colores), datos=new Uint8Array(entry.bytes);
+        datos.set(rgb.subarray(0,222));
+        datos.set(new Uint8Array(base,322),222);
+        for(let i=234,j=222;i<datos.length;i+=15,j+=3){
+            datos[i]=rgb[j];datos[i+1]=rgb[j+1];datos[i+2]=rgb[j+2];
+        }
+        stream=datos;
+    }
     return new Response(stream,{status,headers});
 }
 
