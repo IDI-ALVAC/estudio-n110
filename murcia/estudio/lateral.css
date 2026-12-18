@@ -1,0 +1,23 @@
+/* Revisión de detecciones en Resultados, misma composición que la edición d6eb8ae72604bca1. */
+#results-list:has(> .revision-lateral){min-height:0;overflow-anchor:none}
+.revision-lateral-fila{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+.revision-lateral-fila:hover,.revision-lateral-fila:focus-visible{background:var(--bg2);outline:none}
+.revision-lateral-fila.selected{box-shadow:inset 3px 0 0 var(--accent);background:var(--bg2)}
+.revision-lateral-foto{width:64px;height:48px;flex:0 0 auto;object-fit:contain;background:var(--bg2);border:1px solid var(--border);border-radius:4px}
+.revision-lateral-datos{flex:1;min-width:0;font-size:11px;line-height:1.4;color:var(--text1)}
+.revision-lateral-datos .tipo{font-weight:600;color:var(--text0)}
+.revision-lateral-datos .instante{float:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--text2)}
+.revision-lateral-datos .gps{color:var(--text2)}
+.revision-lateral-vacio{padding:12px 4px;font-size:12px;color:var(--text1)}
+.revision-lateral-foto.sin-imagen{display:grid;place-items:center;text-align:center;font-size:11px;color:var(--text2)}
+#murcia-planta-revision{margin:0;padding:6px 8px;flex:none;border-top:1px solid var(--border);font-size:12px;color:var(--text1)}
+#murcia-planta-revision summary{cursor:pointer;color:var(--accent);font-weight:600;line-height:22px}
+#murcia-planta-revision .otras-filas{max-height:24vh;overflow-y:auto;overflow-anchor:none}
+#results-list:has(+ #murcia-planta-revision.solo-planta[open]){display:none}
+#murcia-planta-revision.solo-planta[open]{display:flex;flex-direction:column;flex:1;min-height:0}
+#murcia-planta-revision.solo-planta[open]::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
+#murcia-planta-revision.solo-planta .otras-filas{flex:1;min-height:0;max-height:none}
+#results-panel:has(#murcia-planta-revision[open]:not(.solo-planta)) > #popup.ol-popup{max-height:calc(100% - 190px - 24vh)}
+#results-panel:has(#murcia-planta-revision:not([open])) > #popup.ol-popup{max-height:calc(100% - 180px)}
+#murcia-planta-revision .otras-filas:focus-visible{outline:2px solid var(--accent)}
+#m-revisar[aria-controls="results-panel"]{width:100%}

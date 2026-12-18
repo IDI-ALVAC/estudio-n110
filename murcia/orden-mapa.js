@@ -60,13 +60,13 @@ const ORDEN_MAPA_ICONO_SENAL_PX = 34;
 const ORDEN_MAPA_RADIO_ANCLA_SENAL_PX = 5;
 // Insignias (por debajo de z16): radio de agrupación y carril por categoría.
 const ORDEN_MAPA_RADIO_GRUPO_PX = 44;
-const ORDEN_MAPA_CARRIL_GRUPO_PX = {contencion:10, balizamiento:32, deteccion:32, senales:58};
+const ORDEN_MAPA_CARRIL_GRUPO_PX = {firmes:0, marcas_viales:82, contencion:10, balizamiento:32, deteccion:32, senales:58};
 const ORDEN_MAPA_ZINDEX = 102;
 // Capas del recorrido y del firme: su orden normal y bajo el mosaico (89).
 const ORDEN_MAPA_Z = {trayecto:[95, 86], recorrido:[96, 87], firme:[97, 88]};
 const ORDEN_MAPA_TOKENS = {senales:'--orden-grupo-senales', balizamiento:'--orden-grupo-balizamiento',
     contencion:'--va-barrera-metalica', deteccion:'--ia'};
-const ORDEN_MAPA_NOMBRES = {
+const ORDEN_MAPA_NOMBRES = {firmes:['observación de firme','observaciones de firme'],marcas_viales:['marca vial','marcas viales'],
     senales:['señal', 'señales'],
     balizamiento:['detección de balizamiento', 'detecciones de balizamiento'],
     contencion:['marca suelta de contención', 'marcas sueltas de contención'],
@@ -357,7 +357,7 @@ function ordenMapaNombreGrupo(categoria, n) {
 function ordenMapaPosicionGrupo(feature, resolution) {
     const centro = feature.getGeometry().getCoordinates();
     const r = Number(resolution);
-    const normal = ordenMapaNormal(feature.get('t'));
+    const normal = feature.get('normalCamara') || ordenMapaNormal(feature.get('t'));
     if (!normal || !(r > 0)) return null;
     const lado = feature.get('lado');
     const signo = lado === 'izquierda' ? -1 : lado === 'derecha' ? 1 : (normal[1] >= 0 ? 1 : -1);

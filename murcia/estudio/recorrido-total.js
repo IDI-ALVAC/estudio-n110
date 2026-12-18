@@ -85,7 +85,7 @@ function ordenar(){
  const counts=[0,0,0,0];
  for(const rows of raw.fuentes.values())for(const r of rows){
   counts[r[2]]++;
-  if(activo(r[2]))filas.push(r);
+  if(activo(r[2])&&window.MurciaFiltro?.visible(r[0])!==false)filas.push(r);
  }
  filas.sort((a,b)=>a[1]-b[1]);
  frames=[...new Set(filas.map(r=>r[1]))];
@@ -134,7 +134,7 @@ function actualizar(force=false){
  const titulo=via+hito+' · '+toma.fecha.slice(8)+'/'+toma.fecha.slice(5,7);
  if(el('vp-title').textContent!==titulo)el('vp-title').textContent=titulo;
  if(!range.matches(':active'))range.value=s.frame;
- tiempo.textContent=time(s.t)+' / '+time(toma.duracionOriginal);
+ range.style.setProperty('--posicion',(100*s.t/toma.duracionOriginal)+'%');tiempo.textContent=s.t.toFixed(2).replace('.',',')+' s';tiempo.title='Duración del capítulo · '+time(toma.duracionOriginal);
  range.setAttribute('aria-valuetext',seg(s.t)+' del original');
  anterior.disabled=!frames.length||frames[0]>=s.frame;
  siguiente.disabled=!frames.length||frames.at(-1)<=s.frame;
@@ -147,7 +147,7 @@ function preparar(e){
  seleccion='todas';actualFrame=-1;etiquetas.forEach(t=>t.checked=false);
  range.max=Math.round(toma.duracionOriginal*toma.fps)-1;
  const pct=t=>(t/toma.duracionOriginal*100).toFixed(5)+'%';
- range.style.background='linear-gradient(to right,'+toma.tramosPublicos.flatMap(c=>['#475560 '+pct(c.inicio),'#51c6be '+pct(c.inicio),'#51c6be '+pct(c.fin),'#475560 '+pct(c.fin)]).join(',')+')';
+ range.style.background='linear-gradient(to right,'+toma.tramosPublicos.flatMap(c=>['#82939e '+pct(c.inicio),'transparent '+pct(c.inicio),'transparent '+pct(c.fin),'#82939e '+pct(c.fin)]).join(',')+'),linear-gradient(to right,#51c6be var(--posicion,0%),#43494c var(--posicion,0%))';
  el('vp-title').title=el('media-video-select').selectedOptions[0].textContent;
  ordenar();
 }
@@ -183,7 +183,7 @@ function montar(){
   v.play().catch(e=>{if(e.name!=='AbortError')el('vp-seek-feedback').textContent='No se ha podido reproducir el tramo.'});
  }
  play=btn('▶ Reproducir',reproducir);play.className='';play.id='m-play';
- range=Object.assign(una('input',''),{type:'range',min:0,step:1,value:0,title:'Tiempo del capítulo original. En turquesa, tramos con vídeo.'});
+ range=Object.assign(una('input',''),{type:'range',min:0,step:1,value:0,title:'Tiempo del capítulo original. En gris claro, tramos pendientes sin vídeo.'});
  range.setAttribute('aria-label','Tiempo del capítulo original');tiempo=una('output','');
  range.oninput=()=>{tiempo.textContent=time(range.value/toma.fps)+' / '+time(toma.duracionOriginal)};
  range.onchange=()=>{MurciaVideoNativo.saltar(Number(range.value)/toma.fps);actualizar(true)};
@@ -192,24 +192,7 @@ function montar(){
  new MutationObserver(()=>actualizar()).observe(el('vp-readout'),{childList:true});
  document.addEventListener('study-video-changed',()=>{dlg.close();toma=null;play.disabled=true;tiempo.textContent='';range.value=0});
  document.addEventListener('murcia-preparada',preparar);
+ document.addEventListener('murcia-filtro',()=>{if(toma&&toma.id===raw?.video)ordenar()});
 }
 document.addEventListener('DOMContentLoaded',montar);
-document.addEventListener('murcia-ficha',e=>{
- const {item,d,f}=e.detail;
- const p=MurciaMapaNativo.posicionCamara(item.frame/f.fps),coords=p?p[1].toFixed(6)+', '+p[0].toFixed(6):'sin posición GPS';
- const text=una('small','Cámara · '+coords+' · '+(item.caja?'Recuadro de la observación':'Sin recuadro acreditado'),'m-contexto');
- d.querySelector('h3').after(text);
- const media=d.querySelector('img,canvas');
- if(!media||!item.caja)return;
- const caja=una('div','','m-imagen');media.before(caja);caja.append(media);
- const marca=una('div','','m-marca');caja.append(marca);marca.hidden=true;
- const situar=()=>{
-  const w=media.naturalWidth||media.width,h=media.naturalHeight||media.height;
-  if(!w||!media.clientWidth||!media.clientHeight||!h)return;
-  const s=Math.min(media.clientWidth/w,media.clientHeight/h),[a,b,c,z]=item.caja;
-  Object.assign(marca.style,{left:(media.clientWidth-w*s)/2+s*w*a+'px',top:(media.clientHeight-h*s)/2+s*h*b+'px',width:(c-a)*s*w+'px',height:(z-b)*s*h+'px'});
-  marca.hidden=false;
- };
- const ro=new ResizeObserver(situar);ro.observe(media);media.addEventListener('load',situar);d.addEventListener('close',()=>ro.disconnect(),{once:true});
-});
 })();

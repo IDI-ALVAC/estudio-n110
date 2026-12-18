@@ -64,14 +64,16 @@
         renderSenales(s);
     }
     function renderAvanzado(s,clases){
-        const dominio=el('vision-domain'),clase=el('vision-class'),origen=el('vision-dataset');let items=s.items.filter(i=>(!dominio.value||String(i.g)===dominio.value)&&(!origen.value||i.origen===origen.value));
+        const dominio=el('vision-domain'),clase=el('vision-class'),origen=el('vision-dataset');let items=s.items.filter(i=>i.estado!=='rechazada' && (i.cotejo!=='falso'||i.estado==='aceptada') && (!dominio.value||String(i.g)===dominio.value)&&(!origen.value||i.origen===origen.value));
         if(clases){const old=clase.value;clase.replaceChildren(opcion('','Todos'),...[...new Set(items.map(i=>i.texto))].sort().map(v=>opcion(v,v)));if([...clase.options].some(o=>o.value===old))clase.value=old;s.pag=0}
         if(clase.value)items=items.filter(i=>i.texto===clase.value);
+        window.MurciaFiltro?.actualizar();
         const conImagen=items.filter(i=>i.soporte!=='Sin imagen').length;
         el('vision-models').textContent=`${items.length} observaciones · ${conImagen} con imagen · ${items.length-conImagen} sin imagen.`;
         paginar(s,el('vision-observations'),items,s.pag,p=>{s.pag=p;renderAvanzado(s,false)});
     }
     function opcionesDelCapitulo(){
+        el('vision-class').replaceChildren(opcion('','Todos'));
         const dominio=el('vision-domain'),origen=el('vision-dataset');dominio.replaceChildren(opcion('','Todas'),...grupos.map((v,i)=>opcion(String(i),v)));
         origen.replaceChildren(opcion('','Todos los orígenes de este capítulo'),opcion('visual','Inventario visual contrastado'),opcion('auto','Propuestas automáticas'),opcion('propia','Etiquetas propias'));
     }
@@ -152,7 +154,5 @@
         const ctl=el('study-cenital');ctl.checked=false;ctl.disabled=!s.muestras.length&&!s.enPNOA;el('video-track-info').style.display='block';el('cenital-status').textContent=s.nota;
         enlazar(s,ctl,'change',()=>ctl.checked?abrirPlanta(s):cerrarPlanta(s));
     }
-    window.MurciaVisionNativa={abrir,cerrar,situar:()=>{if(activa?.panel&&activa.follow)renderPlanta(activa)}};
+    window.MurciaVisionNativa={abrir,cerrar,pano:frame=>activa?.muestras?.find(m=>m.frame===frame),situar:()=>{if(activa?.panel&&activa.follow)renderPlanta(activa)}};
 })();
-
-

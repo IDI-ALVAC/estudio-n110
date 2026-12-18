@@ -200,18 +200,5 @@ function capa(grupo,activa){
 function superponer(visible){if(sesion){sesion.superponer=visible;actualizar(sesion,true)}}
 function referenciaOptica(visible){if(sesion){sesion.optica=visible;actualizar(sesion,true)}}
 window.RevisionMurcia={abrir,situar,cerrar,capa,superponer,referenciaOptica,
-    datos:()=>sesion?.listo?{video:sesion.f.id,fuentes:sesion.fuentes,etiquetas:sesion.doc.etiquetas,origenes:sesion.origenes}:null};
+    datos:()=>sesion?.listo?{video:sesion.f.id,mascaras:sesion.mascaras,fuentes:sesion.fuentes,etiquetas:sesion.doc.etiquetas,origenes:sesion.origenes}:null};
 })();
-
-
-
-
-
-
-
-
-
-
-
-
-

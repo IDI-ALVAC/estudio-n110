@@ -745,12 +745,58 @@ function buildPopupActions(props, coord, feature) {
     return btns;
 }
 
+function fichaLateral() {
+    const popup = document.getElementById('popup'), panel = document.getElementById('results-panel');
+    if (popup.dataset.lateral) return popup;
+    const style = document.createElement('style');
+    style.textContent = '#results-panel > #popup.ol-popup{position:static !important;flex:0 0 auto;min-width:0;max-width:none;'
+        + 'max-height:75%;overflow-y:auto;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:var(--bg0);}'
+        + '#results-panel > #popup.ol-popup::after{display:none;}'
+        + '#results-panel > #popup .popup-hdr{border-radius:0;position:sticky;top:0;z-index:1;background:var(--bg2);border-bottom:1px solid var(--border);}'
+        + '#results-panel > #popup .popup-hdr span{color:var(--text0);font-size:13px;}'
+        + '#results-panel > #popup .popup-hdr button{color:var(--text2);}'
+        + '#results-panel:has(> #popup[style*="block"]) #rp-empty{display:none;}'
+        + '#ficha-ancla{width:22px;height:22px;box-sizing:border-box;border:3px solid var(--accent);border-radius:50%;'
+        + 'box-shadow:0 0 0 2px var(--bg0);pointer-events:none;}';
+    document.head.appendChild(style);
+    const ancla = document.createElement('div');
+    ancla.id = 'ficha-ancla';
+    popupOverlay.setElement(ancla);
+    popupOverlay.setPositioning('center-center');
+    popupOverlay.setOffset([0, 0]);
+    panel.insertBefore(popup, document.getElementById('results-list'));
+    popup.dataset.lateral = '1';
+    return popup;
+}
+
 function showPopup(coord, title, body, actions='') {
+    const popup = fichaLateral();
     document.getElementById('popup-title').textContent = title;
     document.getElementById('popup-body').innerHTML = body;
     document.getElementById('popup-actions').innerHTML = actions;
-    document.getElementById('popup').style.display = 'block';
+    popup.style.display = 'block';
+    popup.scrollTop = 0;
     popupOverlay.setPosition(coord);
+    if (!resultsOpen) {
+        popup.dataset.abrioPanel = '1';
+        alternarPanelDeFicha();
+    }
+}
+
+// El mapa cambia de ancho con el panel. Lo dibujado no se desplaza: se conserva su esquina
+// superior izquierda, salvo que entretanto la vista se haya movido por otra causa.
+function alternarPanelDeFicha() {
+    const vista = map.getView(), centro = (vista.getCenter() || []).slice(), resolucion = vista.getResolution();
+    const origen = map.getCoordinateFromPixel([0, 0]);
+    toggleResults();
+    setTimeout(() => {
+        map.updateSize();
+        const c = vista.getCenter(), ahora = map.getCoordinateFromPixel([0, 0]);
+        if (origen && ahora && c && c[0] === centro[0] && c[1] === centro[1] && vista.getResolution() === resolucion)
+            vista.setCenter([c[0] + origen[0] - ahora[0], c[1] + origen[1] - ahora[1]]);
+        // El punto elegido debe seguir a la vista en el mapa más estrecho.
+        if (popupOverlay.getPosition()) popupOverlay.panIntoView({margin:40, animation:{duration:180}});
+    }, 300);
 }
 
 function downloadSelectedFeature() {
@@ -776,8 +822,14 @@ function downloadSelectedFeature() {
 
 function closePopup() {
     if (typeof cancelDetectionPopup === 'function') cancelDetectionPopup();
-    document.getElementById('popup').style.display = 'none';
+    const popup = document.getElementById('popup');
+    popup.style.display = 'none';
     popupOverlay.setPosition(undefined);
+    // El panel que abrió la ficha se recoge con ella si no enseña nada más.
+    if (popup.dataset.abrioPanel) {
+        delete popup.dataset.abrioPanel;
+        if (resultsOpen && !document.querySelector('#results-list > :not(#rp-empty)')) alternarPanelDeFicha();
+    }
 }
 
 // ═══════════════════════════════════════════

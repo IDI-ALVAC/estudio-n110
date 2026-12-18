@@ -1,0 +1,17 @@
+:root{--mu-gris:#858d98;--mu-verde:#336b36;--mu-cf:#ffb300;--mu-bz:#3949ab}
+#planta-ficha .mu-picto{display:block;width:88px;height:54px;object-fit:contain;margin:3px auto}
+#planta-ficha select{width:100%;margin:3px 0}
+#planta-ficha .popup-v,.mu-coincidente .popup-v{overflow-wrap:anywhere;white-space:normal;text-align:right}
+#planta-ficha .popup-k,.mu-coincidente .popup-k{white-space:nowrap;margin-right:.65em}
+#planta-ficha button:not([hidden]){display:block;font-size:11px;width:100%;margin:2px 0;padding:3px;min-height:22px}
+#planta-ficha [hidden]{display:none!important}
+#murcia-ficha-foto:not([hidden]){display:block;width:100%;height:auto;max-height:230px;object-fit:contain;background:var(--bg1)}
+#popup-actions:has(#planta-salto){position:sticky;bottom:0;background:var(--bg0);padding:4px 10px}
+#planta-salto{width:100%;margin:0}
+#popup:has(#planta-ficha) .popup-hdr span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mu-coincidente{cursor:pointer}
+.mu-coincidente.activa{border-left:3px solid var(--accent)}
+.mu-coincidente .rc-hdr span{overflow-wrap:anywhere}
+body:has(#tab-video.active) :is(#tb-identify,#tb-dist,#tb-area,#tb-area+.tb-sep){display:none}
+#vp-seek-time{width:55px!important}
+#status-right{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #status-left{flex-shrink:0}

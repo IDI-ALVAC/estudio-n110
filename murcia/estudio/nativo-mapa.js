@@ -53,7 +53,7 @@
         });
     }
     const iniciarMapaNativo=window.initMap, fondoNativo=window.changeBase, medirNativo=window.startMeasure;
-    let ortofotoLocal, fondo='ign';
+    let ortofotoLocal, fondo='osm';
     function setupMap(){
         CFG.center=[-1.145,37.99];CFG.zoom=12;
         iniciarMapaNativo();
@@ -144,13 +144,13 @@
     }
     function situar(t){
         if(!study || !Number.isFinite(t))return;
-        study.t=t;const p=sample(t),ref=refAt(t);
+        const antes=study.t;study.t=t;const p=sample(t),ref=refAt(t);
         const src=cameraLayer?.getSource();
         if(p && src){
             if(!car){car=feature(new ol.geom.Point(p.xy),{nombre:'Posición de la cámara',fuente:study.fuente});src.addFeature(car);}
             else car.getGeometry().setCoordinates(p.xy);
             car.set('t',t,true);car.set('heading',p.heading);
-            if(follow)centerCamera(p.xy);
+            if(follow || (Math.abs(t-antes)>1 && !selectedStart))centerCamera(p.xy);
         }else if(car && src){src.removeFeature(car);car=null;}
         const txt=study.entry?.sin_posicion || (p?decimals(p.ll[1],5)+'°, '+decimals(p.ll[0],5)+'°':'Sin posición GPS en este instante');
         const status=byId('status-right');
@@ -531,6 +531,8 @@
             }
             finish();setContent(traceLayer,features);
             fit();
+            const centro=sample(study.t)||study.points[0];
+            if(centro){map.getView().setZoom(16);centerCamera(centro.xy);}
         }else{
             map.getView().setCenter(from([-1.145,37.99]));map.getView().setZoom(12);
         }
