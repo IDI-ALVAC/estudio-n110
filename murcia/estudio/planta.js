@@ -359,6 +359,7 @@ function ficha(i,vecinos=[]){
     if(clip)MurciaVideoNativo.saltar(t);
     else document.dispatchEvent(new CustomEvent('murcia-foto',{detail:foto}));
    });b.id='planta-salto';el('popup-actions').append(b);
+   window.MurciaGlorieta?.accion(el('popup-actions'),cap,i);
  }
  tarjetas(items,i);
  // Al desplegar Resultados la columna ocupa parte del mapa. Mantener el ancla

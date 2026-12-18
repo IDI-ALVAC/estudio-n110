@@ -50,6 +50,7 @@ function ajustarSuperposicion(s,forzar=false){
 }
 function pintar(s,elementos){
     s.overlay.replaceChildren();
+    window.MurciaGlorieta?.pintar(s.overlay,s.f,s.frame,s.superponer!==false && s.activos.has(grupos[2]));
     for(const e of elementos){
         const referencia=s.optica&&['Inventario contrastado','Contraste de grabadora en imagen'].includes(e.procedencia);
         if(!e.bbox||(!referencia&&(!s.activos.has(e.grupo)||s.superponer===false))||e.estado==='rechazada'||(e.cotejo==='falso'&&e.estado!=='aceptada'))continue;

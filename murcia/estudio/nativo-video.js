@@ -142,6 +142,7 @@
     }
 
     function cerrar() {
+        window.MurciaGlorieta?.cancelar();
         solicitud++;pendiente=null;reproducirAlCargar=false;ruta='';indiceFoto=-1;reloj=0;base=0;clipActivo=null;sinImagen=false;
         for(const id of ['vp-seek-time','vp-pk-input'])delete el(id).dataset.editando;
         window.MurciaAnexo?.cerrar();
@@ -400,7 +401,7 @@
         cap.addEventListener('change',async()=>{
             const clave=cap.value;
             if(!clave || !await abrir(clave) || cap.value!==clave)return;
-            const url=new URL(location.href);url.searchParams.set('video',clave);
+            const url=new URL(location.href);url.searchParams.set('video',clave);url.searchParams.delete('carriles');
             history.replaceState(null,'',url);
             if(ficha.video && !sinImagen && indiceFoto<0)saltar(clipActivo?.inicio??ficha.inicio);
             mostrar(true);
